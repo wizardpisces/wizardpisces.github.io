@@ -204,6 +204,6 @@ Drive 发布就绪节点 → 子 Agent 执行并回传 → 校验结果与产物
 <p>接口均在 <code>/api/super-agent</code> 下。<code>taskId</code> 定位整单，<code>executionId</code> 定位某个节点的一次尝试，不能用整单 ID 接收或覆盖回执。Worker 不挂载 Main 的工作区，也不直接写文件；宿主将回执和校验后的状态写入执行记录。有完成回执不等于人工验收通过。当前发布与授权在单实例内存中，文件保留执行事实，不充当持久队列。</p>
 <p>所有当前片交付成功后，由人发起合并。集成 Worker 订阅 <code>merge</code>，复用领单、读取、回传协议，按业务 DAG 与 Patch 链的合并层次读取各片交付。它在候选分支合并并回传 <code>merge-receipt.json</code>；宿主检查 Feature / 版本、顺序及同仓提交衔接，写入 <code>integration-&lt;revision&gt;.json</code>。合并完成后再做组合验收；集成 Worker 不自行改变业务要求。</p>
 </article></main></div>
-  <script type="module" crossorigin src="/assets/index-Bocl9yFf.js"></script>
+  <script type="module" crossorigin src="/assets/index-DLWNzUlZ.js"></script>
 </body>
 </html>

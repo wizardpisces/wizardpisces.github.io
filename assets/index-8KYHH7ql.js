@@ -1,4 +1,4 @@
-import{M as Zr,N as Jr}from"./index-Bocl9yFf.js";const nO=`# AI 明明看见四根手指，为什么还会回答“五根”？
+import{M as Zr,N as Jr}from"./index-DLWNzUlZ.js";const nO=`# AI 明明看见四根手指，为什么还会回答“五根”？
 
 给模型看一张手的照片。大拇指藏在手掌后面，画面里只能看到四根。
 
