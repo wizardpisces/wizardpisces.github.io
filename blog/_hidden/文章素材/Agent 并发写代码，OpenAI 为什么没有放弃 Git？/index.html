@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.57.0/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/highlight.js/9.1.0/styles/github.min.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-DGCeE08o.css">
   <meta name="robots" content="noindex,nofollow">
   <title>Pando：OpenAI 如何重新设计 Git，让大量 Agent 并发开发 | LZ AI NOTE</title>
   <meta name="description" content="&lt;! 写作锚点 读者收获：区分固定提交的代码完整性与跨分支的同一时刻视图，理解 Pando 如何通过共享对象包和按 Ref 协调减少重复工作。 核心判断：Pando 保留 Git 的提交模型，减少全仓库协调与逐客户端打包的成本，代价是放宽跨分支快照保证并接受部分冗余传输。 如何推进：先展示完整副本与共享日志的协调成本，再沿一次 Push 说明数据与状态如何…">

@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.57.0/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/highlight.js/9.1.0/styles/github.min.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-DGCeE08o.css">
   <meta name="robots" content="noindex,nofollow">
   <title>Attention Residuals：Kimi 为什么要重新设计残差连接？ | LZ AI NOTE</title>
   <meta name="description" content="&lt;! 写作锚点 读者收获：能沿简化代码追踪残差总和与历史列表的变化，用一张图分清标准、Full、Block 三种读取方式，并判断灵活性是否值得额外成本。 核心判断：AttnRes 将固定累加改为按内容读取历史计算结果；Full 保留每次新增结果，Block 合并组内结果，以较粗的读取粒度降低存储和通信负担。 如何推进：从固定残差的访问限制出发，先看普通 f…">

@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.57.0/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/highlight.js/9.1.0/styles/github.min.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-DGCeE08o.css">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
   <title>Agent 为什么会一条路走到黑？ | LZ AI NOTE</title>
   <meta name="description" content="Agent 为什么会一条路走到黑？ 一个登录接口的测试突然失败： Agent 看完报错，想到的第一个原因是：访问令牌过期了。 于是它检查令牌刷新逻辑，修改缓存时间，重新运行测试。结果还是 401。 它继续沿着这条思路往下查：刷新请求有没有发出去？新令牌有没有写回？重试次数够不够？ 每一步都说得通。 但真正的问题可能根本不在令牌，而是测试环境没有加载认证密钥…">

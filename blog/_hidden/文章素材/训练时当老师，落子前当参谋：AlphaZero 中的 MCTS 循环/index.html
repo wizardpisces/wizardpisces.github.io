@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.57.0/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/highlight.js/9.1.0/styles/github.min.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-DGCeE08o.css">
   <meta name="robots" content="noindex,nofollow">
   <title>训练时当老师，落子前当参谋：AlphaZero 中的 MCTS 循环 | LZ AI NOTE</title>
   <meta name="description" content="&lt;! 写作锚点 读者收获：分清网络先验、搜索访问次数和动作价值，理解搜索结果如何参与训练，以及推理时为何仍要搜索。 核心判断：网络指导 MCTS 分配计算，搜索统计形成策略训练目标；训练更新网络参数，推理则用搜索结果选择当前动作。 如何推进：沿同一局面的 A、B、C 三个动作，对照搜索前后的数字，再解释策略与价值训练，最后比较训练和推理。 训练时当老师，落…">

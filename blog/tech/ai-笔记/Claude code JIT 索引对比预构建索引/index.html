@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.57.0/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/highlight.js/9.1.0/styles/github.min.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-DGCeE08o.css">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
   <title>详细解析 | LZ AI NOTE</title>
   <meta name="description" content="Claude 的 JIT 检索其实就是“在对话时临时做索引”，因此有冷启动成本； 而类似 zilliz/claude context 的 MCP 插件提供“预构建、持久化、高质量索引”，让 Claude 可以跳过 JIT 的昂贵推理步骤，直接走“高质量捷径”。 换句话说： JIT = 模型现算现查（token 贵、慢、有概率错） MCP = 给模型准备好的…">

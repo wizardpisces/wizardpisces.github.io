@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.57.0/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/highlight.js/9.1.0/styles/github.min.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-DGCeE08o.css">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
   <title>理解并发 | LZ AI NOTE</title>
   <meta name="description" content="如何理解node并发 同步阻塞 例如：计算一个 对于CPU计算类型的，会阻塞单线程 异步非阻塞 例如： request请求，数据库处理等异步I/O 本质上node还是为异步I/O创建了新的线程，例如：对于数据库的非阻塞异步操作，实际上是开启了独立的数据库操作线程去处理，然后把结果返回给主线程 形象的比喻 单线程模型（Nodejs）: 服务员A处理不同顾客的…">

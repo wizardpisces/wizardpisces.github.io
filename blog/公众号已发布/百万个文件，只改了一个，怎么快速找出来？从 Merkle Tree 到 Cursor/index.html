@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.57.0/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/highlight.js/9.1.0/styles/github.min.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-DGCeE08o.css">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
   <title>百万个文件，只改了一个，怎么快速找出来？从 Merkle Tree 到 Cursor | LZ AI NOTE</title>
   <meta name="description" content="&lt;! 写作锚点 读者收获：能通过四份数据的例子理解分层哈希、局部更新和成员证明，并区分 Cursor 文件同步与向量缓存的分工。 核心判断：逐层组合内容哈希，使根摘要能够代表整个数据集合，配合中间节点支持差异定位和成员验证。 如何推进：从百万文件同步的问题进入，用 A、B、C、D 构建树并演示更新与证明，再说明局限、常见应用和 Cursor 的增量索引。 …">

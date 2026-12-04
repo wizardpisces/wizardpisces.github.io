@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.57.0/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/highlight.js/9.1.0/styles/github.min.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-DGCeE08o.css">
   <meta name="robots" content="noindex,nofollow">
   <title>AlphaZero 已经学会下棋了，为什么落子前还要再算一遍？ | LZ AI NOTE</title>
   <meta name="description" content="&lt;! 写作锚点 读者收获：理解搜索结果参与训练后，为何不能替代当前局面的搜索，分清模型预测、在线搜索和完整求解。 核心判断：训练把搜索经验变成可泛化的近似预测，推理时搜索则为当前问题追加计算；两者在有限资源下都不能保证最优。 如何推进：从 AlphaZero 学会下棋却仍需搜索的疑问进入，用训练循环解释近似预测，再比较在线搜索与完整求解。 AlphaZer…">

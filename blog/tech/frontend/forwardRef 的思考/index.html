@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.57.0/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/highlight.js/9.1.0/styles/github.min.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-DGCeE08o.css">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
   <title>为什么 ref 没法直接传递？ | LZ AI NOTE</title>
   <meta name="description" content="为什么 ref 没法直接传递？ 可能原因： 1. 封装 ：React 强调组件的封装，即组件应该管理和控制自己的状态和行为。 ref 是访问组件内部 DOM 节点的一种方式，如果 ref 能够像普通的 prop 那样传递，那么组件的内部节点就可以被外部的父组件随意访问和修改，这破坏了封装性。 2. 所有权原则 ：在 React 中，每个 ref 有一个拥有…">

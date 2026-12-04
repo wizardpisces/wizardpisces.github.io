@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.57.0/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/highlight.js/9.1.0/styles/github.min.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-DGCeE08o.css">
   <meta name="robots" content="noindex,nofollow">
   <title>Agent 反复读长上下文，DeepSeek Flash 如何加速？ | LZ AI NOTE</title>
   <meta name="description" content="&lt;! 写作锚点 读者收获：能沿一次工具返回追踪新输入的计算与缓存，判断长上下文加速省在哪里，而不只看每秒生成多少 token。 核心判断：DeepSeek V4.1 Flash 改变深层全局 KV 的来源以减少首次计算，再结合跨层复用和低精度存储减轻缓存负担；生成和训练仍使用完整的新架构。 如何推进：从修 Bug 时新增的 2000 个 token 出发，…">

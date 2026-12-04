@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.57.0/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/highlight.js/9.1.0/styles/github.min.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-DGCeE08o.css">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
   <title>rust Arena内存分配 | LZ AI NOTE</title>
   <meta name="description" content="Arena 在 Rust 中， arena 是一种内存分配策略，主要用于高性能场景中高效地分配和管理一组对象。相比 Box 、 Rc 、 Arc 和 RefCell 等智能指针， arena 的优势在于它可以集中管理对象的内存，从而避免频繁的分配与释放操作。 什么是 Arena？ Arena （内存池）是一种分配器，通过在一块连续的内存区域中分配多个对象来…">

@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.57.0/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/highlight.js/9.1.0/styles/github.min.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-DGCeE08o.css">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
   <title>Prompt 堆叠的尽头，是系统设计问题 | LZ AI NOTE</title>
   <meta name="description" content="Prompt 堆叠的尽头，是系统设计问题 做 Code Review Agent 时，最容易发生的事不是 Prompt 写错，而是 Prompt 越改越对。 某次模型漏掉了一个空指针风险，于是在 Prompt 里补一句： 不要遗漏潜在风险。 下一次，它把一个理论上可能发生、实际路径根本走不到的并发问题也报了出来。于是再补一句： 不要过度推测，只报告有充分依…">

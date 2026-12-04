@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.57.0/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/highlight.js/9.1.0/styles/github.min.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-DGCeE08o.css">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
   <title>内存分析 | LZ AI NOTE</title>
   <meta name="description" content="Node内存分析 长时间（一般是几天时间）一条内存只增不减的曲线就标志着内存泄露了 内存泄露分析基本步骤 0. node引入 require(&#39;heapdump&#39;) 1. 启动node, eg: npm run start 3. lsof i:8080 4. kill USR2 &lt;pid （第三步查看到的pid） 5. 根据情况调整压测参数 autocan…">

@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.57.0/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/highlight.js/9.1.0/styles/github.min.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-DGCeE08o.css">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
   <title>作用域规则 | LZ AI NOTE</title>
   <meta name="description" content="作用域规则 Rust 的作用域规则是其内存安全性的基础之一，主要围绕 所有权 、 借用 和 生命周期 来确保内存的管理安全且高效。以下通过几个简单例子说明 Rust 的作用域规则。 所有权 例 1：变量的所有权与作用域 变量 s 的所有权存在于定义到作用域结束之间。 离开作用域时，Rust 会自动调用 drop ，释放内存。 例 2：所有权的转移（Move…">
