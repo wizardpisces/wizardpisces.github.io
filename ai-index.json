@@ -4,7 +4,7 @@
   "name": "LZ AI NOTE 文章索引",
   "description": "供搜索引擎、问答系统和大模型检索使用的公开文章目录。",
   "url": "https://wizardpisces.github.io/ai-index.json",
-  "numberOfItems": 203,
+  "numberOfItems": 211,
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -4894,6 +4894,33 @@
       "position": 180,
       "item": {
         "@type": "Article",
+        "headline": "为什么照片能压到十分之一，还看不出差别？——从四个像素看懂 DCT",
+        "description": "<! 写作锚点 读者收获：能亲手算出四个像素的 DCT 系数，理解换坐标与压缩之间的区别。 核心判断：固定的正交基底能把像素的变化集中到少数系数上；有损压缩发生在后续量化。 如何推进：从四个像素和一组简单的正交模式出发，构造余弦模式，验证正交、投影和重建，再推广到 JPEG 图像块。 为什么照片能压到十分之一，还看不出差别？——从四个像素看懂 DCT 一、…",
+        "url": "https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%B8%BA%E4%BB%80%E4%B9%88%E7%85%A7%E7%89%87%E8%83%BD%E5%8E%8B%E5%88%B0%E5%8D%81%E5%88%86%E4%B9%8B%E4%B8%80%EF%BC%8C%E8%BF%98%E7%9C%8B%E4%B8%8D%E5%87%BA%E5%B7%AE%E5%88%AB%EF%BC%9F%E2%80%94%E2%80%94%E4%BB%8E%E5%9B%9B%E4%B8%AA%E5%83%8F%E7%B4%A0%E7%9C%8B%E6%87%82%20DCT",
+        "mainEntityOfPage": "https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%B8%BA%E4%BB%80%E4%B9%88%E7%85%A7%E7%89%87%E8%83%BD%E5%8E%8B%E5%88%B0%E5%8D%81%E5%88%86%E4%B9%8B%E4%B8%80%EF%BC%8C%E8%BF%98%E7%9C%8B%E4%B8%8D%E5%87%BA%E5%B7%AE%E5%88%AB%EF%BC%9F%E2%80%94%E2%80%94%E4%BB%8E%E5%9B%9B%E4%B8%AA%E5%83%8F%E7%B4%A0%E7%9C%8B%E6%87%82%20DCT",
+        "dateModified": "2026-12-04T04:01:29.583Z",
+        "inLanguage": "zh-CN",
+        "isAccessibleForFree": true,
+        "author": {
+          "@type": "Person",
+          "name": "LZ",
+          "url": "https://wizardpisces.github.io/blog/Introduction"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "LZ AI NOTE",
+          "url": "https://wizardpisces.github.io/"
+        },
+        "about": [
+          "公众号已发布"
+        ]
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 181,
+      "item": {
+        "@type": "Article",
         "headline": "什么是 ReAct？一个例子看懂 AI Agent 原理",
         "description": "什么是 ReAct？一个例子看懂 AI Agent 原理 Agent 不是一种神秘技术。 先把 LangGraph、AutoGen、OpenAI Agents SDK、CrewAI 这些框架放到一边，只看最里面的运行逻辑： Agent = LLM + 循环（Loop）+ 工具（Tool）+ 状态（State） 这篇文章不用任何框架。我们从一个只有十几行代码…",
         "url": "https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%80%E4%B9%88%E6%98%AF%20ReAct%EF%BC%9F%E4%B8%80%E4%B8%AA%E4%BE%8B%E5%AD%90%E7%9C%8B%E6%87%82%20AI%20Agent%20%E5%8E%9F%E7%90%86",
@@ -4918,7 +4945,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 181,
+      "position": 182,
       "item": {
         "@type": "Article",
         "headline": "从 AI Agent 的 BubbleWrap 沙箱，看“世界与地图”的隔离哲学",
@@ -4945,7 +4972,34 @@
     },
     {
       "@type": "ListItem",
-      "position": 182,
+      "position": 183,
+      "item": {
+        "@type": "Article",
+        "headline": "资源再抽象：Git 如何把文件变成可追溯的版本",
+        "description": "<! 写作锚点 读者收获：能沿着 OID 和对象引用解释 Git 怎样保存、推送并恢复一个已经删除的文件。 核心判断：资源再抽象用已有的底层能力，定义上层可以操作的对象和规则。 如何推进：用同一个 hello.txt 跑完从初始化到推送和克隆的实验，再把 Git 的做法放到 runtime 和 Agent 的例子里看。 资源再抽象：Git 如何把文件变成可…",
+        "url": "https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%20Git%20Init%20%E5%88%B0%20Push%EF%BC%9AGit%20%E5%88%B0%E5%BA%95%E5%AD%98%E4%BA%86%E4%BB%80%E4%B9%88%EF%BC%9F",
+        "mainEntityOfPage": "https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%20Git%20Init%20%E5%88%B0%20Push%EF%BC%9AGit%20%E5%88%B0%E5%BA%95%E5%AD%98%E4%BA%86%E4%BB%80%E4%B9%88%EF%BC%9F",
+        "dateModified": "2026-12-04T04:01:29.380Z",
+        "inLanguage": "zh-CN",
+        "isAccessibleForFree": true,
+        "author": {
+          "@type": "Person",
+          "name": "LZ",
+          "url": "https://wizardpisces.github.io/blog/Introduction"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "LZ AI NOTE",
+          "url": "https://wizardpisces.github.io/"
+        },
+        "about": [
+          "公众号已发布"
+        ]
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 184,
       "item": {
         "@type": "Article",
         "headline": "从 Loop 到 Graph Engineering：当一件事变成多条支线",
@@ -4972,7 +5026,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 183,
+      "position": 185,
       "item": {
         "@type": "Article",
         "headline": "从 Prompt 到 Loop Engineering：一个简单例子看懂 AI 工程的四次升级",
@@ -4999,7 +5053,34 @@
     },
     {
       "@type": "ListItem",
-      "position": 184,
+      "position": 186,
+      "item": {
+        "@type": "Article",
+        "headline": "从保护模型权重到保护模型能力：OpenAI 为什么开始严防对抗性蒸馏？",
+        "description": "<! 写作锚点 读者收获：区分模型内部推理与 Agent 执行轨迹，理解能力迁移与调试、审计需求之间的取舍。 核心判断：初稿主张，模型能力保护的边界可能从权重与内部推理扩展到 Agent 行为轨迹；文中引用的发布日期、实验数据及日志字段尚待事实核查。 如何推进：从对抗性蒸馏切入，比较答案与推理轨迹的训练价值，再延伸到 Agent 行动数据的迁移、防御与可观…",
+        "url": "https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%E4%BF%9D%E6%8A%A4%E6%A8%A1%E5%9E%8B%E6%9D%83%E9%87%8D%E5%88%B0%E4%BF%9D%E6%8A%A4%E6%A8%A1%E5%9E%8B%E8%83%BD%E5%8A%9B%EF%BC%9AOpenAI%20%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BC%80%E5%A7%8B%E4%B8%A5%E9%98%B2%E5%AF%B9%E6%8A%97%E6%80%A7%E8%92%B8%E9%A6%8F%EF%BC%9F",
+        "mainEntityOfPage": "https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%E4%BF%9D%E6%8A%A4%E6%A8%A1%E5%9E%8B%E6%9D%83%E9%87%8D%E5%88%B0%E4%BF%9D%E6%8A%A4%E6%A8%A1%E5%9E%8B%E8%83%BD%E5%8A%9B%EF%BC%9AOpenAI%20%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BC%80%E5%A7%8B%E4%B8%A5%E9%98%B2%E5%AF%B9%E6%8A%97%E6%80%A7%E8%92%B8%E9%A6%8F%EF%BC%9F",
+        "dateModified": "2026-12-04T04:01:29.284Z",
+        "inLanguage": "zh-CN",
+        "isAccessibleForFree": true,
+        "author": {
+          "@type": "Person",
+          "name": "LZ",
+          "url": "https://wizardpisces.github.io/blog/Introduction"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "LZ AI NOTE",
+          "url": "https://wizardpisces.github.io/"
+        },
+        "about": [
+          "公众号已发布"
+        ]
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 187,
       "item": {
         "@type": "Article",
         "headline": "从支付宝体验技术部“解散”，看 AI 时代的人才选拔逻辑",
@@ -5026,7 +5107,61 @@
     },
     {
       "@type": "ListItem",
-      "position": 185,
+      "position": 188,
+      "item": {
+        "@type": "Article",
+        "headline": "从网页排名到代码理解：PageRank 如何帮 AI 找到重要代码",
+        "description": "<! 写作锚点 读者收获：知道 PageRank 在解决什么排序问题，能用四个页面解释其分数传播原理，并分清关系重要性与内容正确性、任务相关性。 核心判断：PageRank 将“谁推荐了谁”变成分数传播规则，用迭代求出稳定分布；链接数量相同，来源不同，所得分数也可能不同。 如何推进：开场交代定义和网页排序问题，并带出代码上下文选择的悬念；以四页面图推导分数…",
+        "url": "https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%E7%BD%91%E9%A1%B5%E6%8E%92%E5%90%8D%E5%88%B0%E4%BB%A3%E7%A0%81%E7%90%86%E8%A7%A3%EF%BC%9APageRank%20%E5%A6%82%E4%BD%95%E5%B8%AE%20AI%20%E6%89%BE%E5%88%B0%E9%87%8D%E8%A6%81%E4%BB%A3%E7%A0%81",
+        "mainEntityOfPage": "https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%E7%BD%91%E9%A1%B5%E6%8E%92%E5%90%8D%E5%88%B0%E4%BB%A3%E7%A0%81%E7%90%86%E8%A7%A3%EF%BC%9APageRank%20%E5%A6%82%E4%BD%95%E5%B8%AE%20AI%20%E6%89%BE%E5%88%B0%E9%87%8D%E8%A6%81%E4%BB%A3%E7%A0%81",
+        "dateModified": "2026-12-04T04:01:29.068Z",
+        "inLanguage": "zh-CN",
+        "isAccessibleForFree": true,
+        "author": {
+          "@type": "Person",
+          "name": "LZ",
+          "url": "https://wizardpisces.github.io/blog/Introduction"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "LZ AI NOTE",
+          "url": "https://wizardpisces.github.io/"
+        },
+        "about": [
+          "公众号已发布"
+        ]
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 189,
+      "item": {
+        "@type": "Article",
+        "headline": "从网页排名到知识检索：PPR，PageRank 的另一种用法",
+        "description": "<! 写作锚点 读者收获：能从三国文字构建的关系图看懂 PageRank 与 PPR 的分数分配，并分清第一轮结果和最终稳态。 核心判断：沿边传播规则不变时，持续改变随机跳转的目标，可以让同一张图产生围绕不同问题的排名。 如何推进：先提出刘备阵营与赤壁之战的查找问题，整理原文关系，依次演示普通 PageRank、PPR 的逐轮分配，最后换问题对照，并回到资…",
+        "url": "https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%E7%BD%91%E9%A1%B5%E6%8E%92%E5%90%8D%E5%88%B0%E7%9F%A5%E8%AF%86%E6%A3%80%E7%B4%A2%EF%BC%9APPR%EF%BC%8CPageRank%20%E7%9A%84%E5%8F%A6%E4%B8%80%E7%A7%8D%E7%94%A8%E6%B3%95",
+        "mainEntityOfPage": "https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%E7%BD%91%E9%A1%B5%E6%8E%92%E5%90%8D%E5%88%B0%E7%9F%A5%E8%AF%86%E6%A3%80%E7%B4%A2%EF%BC%9APPR%EF%BC%8CPageRank%20%E7%9A%84%E5%8F%A6%E4%B8%80%E7%A7%8D%E7%94%A8%E6%B3%95",
+        "dateModified": "2026-12-04T04:01:29.178Z",
+        "inLanguage": "zh-CN",
+        "isAccessibleForFree": true,
+        "author": {
+          "@type": "Person",
+          "name": "LZ",
+          "url": "https://wizardpisces.github.io/blog/Introduction"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "LZ AI NOTE",
+          "url": "https://wizardpisces.github.io/"
+        },
+        "about": [
+          "公众号已发布"
+        ]
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 190,
       "item": {
         "@type": "Article",
         "headline": "代码定义结构，权重存储知识：一个例子看懂大模型如何推理",
@@ -5053,7 +5188,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 186,
+      "position": 191,
       "item": {
         "@type": "Article",
         "headline": "你刷到的内容越来越像，因为算法也在训练创作者",
@@ -5080,7 +5215,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 187,
+      "position": 192,
       "item": {
         "@type": "Article",
         "headline": "你只问了一行代码，AI 为什么要翻遍整个仓库？",
@@ -5107,7 +5242,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 188,
+      "position": 193,
       "item": {
         "@type": "Article",
         "headline": "内容没变，AI 推荐却更少了：GEO 为什么这么难量化？",
@@ -5134,7 +5269,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 189,
+      "position": 194,
       "item": {
         "@type": "Article",
         "headline": "又便宜又强，就能“斩杀”其他大模型吗？",
@@ -5161,7 +5296,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 190,
+      "position": 195,
       "item": {
         "@type": "Article",
         "headline": "只让 AI 换件衣服，为什么连脸也一起换了？",
@@ -5188,7 +5323,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 191,
+      "position": 196,
       "item": {
         "@type": "Article",
         "headline": "只让 Claude 改了几句话，也会被当成 AI 代写吗？",
@@ -5215,7 +5350,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 192,
+      "position": 197,
       "item": {
         "@type": "Article",
         "headline": "同一句提示词，为什么每次生成的图片都不一样？",
@@ -5242,7 +5377,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 193,
+      "position": 198,
       "item": {
         "@type": "Article",
         "headline": "同一家公司的 AI，为什么视频很强，生图却不行？",
@@ -5269,7 +5404,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 194,
+      "position": 199,
       "item": {
         "@type": "Article",
         "headline": "同样一句吩咐，为什么一个 Agent 很快做完，另一个一直在绕？",
@@ -5296,7 +5431,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 195,
+      "position": 200,
       "item": {
         "@type": "Article",
         "headline": "图片里没有文字，AI是怎么凭一句话把它搜出来的？",
@@ -5323,7 +5458,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 196,
+      "position": 201,
       "item": {
         "@type": "Article",
         "headline": "大模型没有眼睛，一张截图是怎么变成回答的？",
@@ -5350,7 +5485,34 @@
     },
     {
       "@type": "ListItem",
-      "position": 197,
+      "position": 202,
+      "item": {
+        "@type": "Article",
+        "headline": "局部最优叠加效应：为什么 AI 越会写代码，软件反而可能越难维护？",
+        "description": "局部最优叠加效应：为什么 AI 越会写代码，软件反而可能越难维护？ 当代码生成的成本越来越低，软件工程真正稀缺的能力，可能正在从编码转向复杂度管理。 假设你让 AI 开发一个电商订单系统。 最初只有一个简单的下单功能：选择商品、计算金额、提交订单。 接下来，你不断增加需求： 增加优惠券，AI 在原有金额计算逻辑上增加优惠判断。 增加会员折扣，又增加一层价格…",
+        "url": "https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E5%B1%80%E9%83%A8%E6%9C%80%E4%BC%98%E5%8F%A0%E5%8A%A0%E6%95%88%E5%BA%94%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%20AI%20%E8%B6%8A%E4%BC%9A%E5%86%99%E4%BB%A3%E7%A0%81%EF%BC%8C%E8%BD%AF%E4%BB%B6%E5%8F%8D%E8%80%8C%E5%8F%AF%E8%83%BD%E8%B6%8A%E9%9A%BE%E7%BB%B4%E6%8A%A4%EF%BC%9F",
+        "mainEntityOfPage": "https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E5%B1%80%E9%83%A8%E6%9C%80%E4%BC%98%E5%8F%A0%E5%8A%A0%E6%95%88%E5%BA%94%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%20AI%20%E8%B6%8A%E4%BC%9A%E5%86%99%E4%BB%A3%E7%A0%81%EF%BC%8C%E8%BD%AF%E4%BB%B6%E5%8F%8D%E8%80%8C%E5%8F%AF%E8%83%BD%E8%B6%8A%E9%9A%BE%E7%BB%B4%E6%8A%A4%EF%BC%9F",
+        "dateModified": "2026-12-04T04:01:29.478Z",
+        "inLanguage": "zh-CN",
+        "isAccessibleForFree": true,
+        "author": {
+          "@type": "Person",
+          "name": "LZ",
+          "url": "https://wizardpisces.github.io/blog/Introduction"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "LZ AI NOTE",
+          "url": "https://wizardpisces.github.io/"
+        },
+        "about": [
+          "公众号已发布"
+        ]
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 203,
       "item": {
         "@type": "Article",
         "headline": "当十个链接被压成一句话：Google 与 ChatGPT 在争夺什么？",
@@ -5377,7 +5539,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 198,
+      "position": 204,
       "item": {
         "@type": "Article",
         "headline": "当排行榜开始训练大模型",
@@ -5404,7 +5566,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 199,
+      "position": 205,
       "item": {
         "@type": "Article",
         "headline": "Prompt 没变，为什么换个模型，行为就变了？",
@@ -5431,7 +5593,34 @@
     },
     {
       "@type": "ListItem",
-      "position": 200,
+      "position": 206,
+      "item": {
+        "@type": "Article",
+        "headline": "模型价值蒸馏：生成不等于价值",
+        "description": "<! 写作锚点 读者收获：能区分模型生成能力与内容价值，理解怎样通过追问、自己的思考和验证，从广泛的回答中获得适用于具体问题的结论，也能识别“去 AI 味”本身的模板化。 核心判断：AI 参与多少、表达像不像人，都不能替代对内容价值的判断；价值蒸馏是结合模型提供的知识与人的判断，从大的可能性空间中提炼出经得起检验、适用于具体问题的小结论。 如何推进：从同一…",
+        "url": "https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E6%A8%A1%E5%9E%8B%E4%BB%B7%E5%80%BC%E8%92%B8%E9%A6%8F",
+        "mainEntityOfPage": "https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E6%A8%A1%E5%9E%8B%E4%BB%B7%E5%80%BC%E8%92%B8%E9%A6%8F",
+        "dateModified": "2026-12-04T04:01:28.970Z",
+        "inLanguage": "zh-CN",
+        "isAccessibleForFree": true,
+        "author": {
+          "@type": "Person",
+          "name": "LZ",
+          "url": "https://wizardpisces.github.io/blog/Introduction"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "LZ AI NOTE",
+          "url": "https://wizardpisces.github.io/"
+        },
+        "about": [
+          "公众号已发布"
+        ]
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 207,
       "item": {
         "@type": "Article",
         "headline": "模型没变，AI 怎么从只能修好 8 个 Bug，变成了 85 个？",
@@ -5458,7 +5647,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 201,
+      "position": 208,
       "item": {
         "@type": "Article",
         "headline": "每个人的药都不一样，药厂还怎么生产？",
@@ -5485,7 +5674,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 202,
+      "position": 209,
       "item": {
         "@type": "Article",
         "headline": "画面很真，文字很假：AI 为什么总写不好字？",
@@ -5512,7 +5701,34 @@
     },
     {
       "@type": "ListItem",
-      "position": 203,
+      "position": 210,
+      "item": {
+        "@type": "Article",
+        "headline": "百万个文件，只改了一个，怎么快速找出来？从 Merkle Tree 到 Cursor",
+        "description": "<! 写作锚点 读者收获：能通过四份数据的例子理解分层哈希、局部更新和成员证明，并区分 Cursor 文件同步与向量缓存的分工。 核心判断：逐层组合内容哈希，使根摘要能够代表整个数据集合，配合中间节点支持差异定位和成员验证。 如何推进：从百万文件同步的问题进入，用 A、B、C、D 构建树并演示更新与证明，再说明局限、常见应用和 Cursor 的增量索引。 …",
+        "url": "https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E7%99%BE%E4%B8%87%E4%B8%AA%E6%96%87%E4%BB%B6%EF%BC%8C%E5%8F%AA%E6%94%B9%E4%BA%86%E4%B8%80%E4%B8%AA%EF%BC%8C%E6%80%8E%E4%B9%88%E5%BF%AB%E9%80%9F%E6%89%BE%E5%87%BA%E6%9D%A5%EF%BC%9F%E4%BB%8E%20Merkle%20Tree%20%E5%88%B0%20Cursor",
+        "mainEntityOfPage": "https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E7%99%BE%E4%B8%87%E4%B8%AA%E6%96%87%E4%BB%B6%EF%BC%8C%E5%8F%AA%E6%94%B9%E4%BA%86%E4%B8%80%E4%B8%AA%EF%BC%8C%E6%80%8E%E4%B9%88%E5%BF%AB%E9%80%9F%E6%89%BE%E5%87%BA%E6%9D%A5%EF%BC%9F%E4%BB%8E%20Merkle%20Tree%20%E5%88%B0%20Cursor",
+        "dateModified": "2026-12-04T04:01:28.840Z",
+        "inLanguage": "zh-CN",
+        "isAccessibleForFree": true,
+        "author": {
+          "@type": "Person",
+          "name": "LZ",
+          "url": "https://wizardpisces.github.io/blog/Introduction"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "LZ AI NOTE",
+          "url": "https://wizardpisces.github.io/"
+        },
+        "about": [
+          "公众号已发布"
+        ]
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 211,
       "item": {
         "@type": "Article",
         "headline": "让三个 AI 写代码，怎么写成了一场“内战”？",

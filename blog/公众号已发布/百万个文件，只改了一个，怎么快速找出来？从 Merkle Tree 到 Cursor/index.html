@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <title>百万个文件，只改了一个，怎么快速找出来？从 Merkle Tree 到 Cursor | LZ AI NOTE</title>
+  <meta name="description" content="&lt;! 写作锚点 读者收获：能通过四份数据的例子理解分层哈希、局部更新和成员证明，并区分 Cursor 文件同步与向量缓存的分工。 核心判断：逐层组合内容哈希，使根摘要能够代表整个数据集合，配合中间节点支持差异定位和成员验证。 如何推进：从百万文件同步的问题进入，用 A、B、C、D 构建树并演示更新与证明，再说明局限、常见应用和 Cursor 的增量索引。 …">
+  <meta name="author" content="LZ">
+  <meta name="DC.title" content="百万个文件，只改了一个，怎么快速找出来？从 Merkle Tree 到 Cursor">
+  <meta name="DC.creator" content="LZ">
+  <meta name="DC.date" content="2026-12-04">
+  <meta name="DC.identifier" content="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E7%99%BE%E4%B8%87%E4%B8%AA%E6%96%87%E4%BB%B6%EF%BC%8C%E5%8F%AA%E6%94%B9%E4%BA%86%E4%B8%80%E4%B8%AA%EF%BC%8C%E6%80%8E%E4%B9%88%E5%BF%AB%E9%80%9F%E6%89%BE%E5%87%BA%E6%9D%A5%EF%BC%9F%E4%BB%8E%20Merkle%20Tree%20%E5%88%B0%20Cursor">
+  <meta name="DC.publisher" content="LZ AI NOTE">
+  <meta name="DC.language" content="zh-CN">
+  <link rel="canonical" href="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E7%99%BE%E4%B8%87%E4%B8%AA%E6%96%87%E4%BB%B6%EF%BC%8C%E5%8F%AA%E6%94%B9%E4%BA%86%E4%B8%80%E4%B8%AA%EF%BC%8C%E6%80%8E%E4%B9%88%E5%BF%AB%E9%80%9F%E6%89%BE%E5%87%BA%E6%9D%A5%EF%BC%9F%E4%BB%8E%20Merkle%20Tree%20%E5%88%B0%20Cursor">
+  <link rel="alternate" type="application/ld+json" href="https://wizardpisces.github.io/ai-index.json" title="LZ AI NOTE 文章索引">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="LZ AI NOTE">
+  <meta property="og:title" content="百万个文件，只改了一个，怎么快速找出来？从 Merkle Tree 到 Cursor | LZ AI NOTE">
+  <meta property="og:description" content="&lt;! 写作锚点 读者收获：能通过四份数据的例子理解分层哈希、局部更新和成员证明，并区分 Cursor 文件同步与向量缓存的分工。 核心判断：逐层组合内容哈希，使根摘要能够代表整个数据集合，配合中间节点支持差异定位和成员验证。 如何推进：从百万文件同步的问题进入，用 A、B、C、D 构建树并演示更新与证明，再说明局限、常见应用和 Cursor 的增量索引。 …">
+  <meta property="og:url" content="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E7%99%BE%E4%B8%87%E4%B8%AA%E6%96%87%E4%BB%B6%EF%BC%8C%E5%8F%AA%E6%94%B9%E4%BA%86%E4%B8%80%E4%B8%AA%EF%BC%8C%E6%80%8E%E4%B9%88%E5%BF%AB%E9%80%9F%E6%89%BE%E5%87%BA%E6%9D%A5%EF%BC%9F%E4%BB%8E%20Merkle%20Tree%20%E5%88%B0%20Cursor">
+  <meta property="og:image" content="https://wizardpisces.github.io/covers/merkle-tree-changed-file.png">
+  <meta name="twitter:image" content="https://wizardpisces.github.io/covers/merkle-tree-changed-file.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"百万个文件，只改了一个，怎么快速找出来？从 Merkle Tree 到 Cursor","description":"\u003c! 写作锚点 读者收获：能通过四份数据的例子理解分层哈希、局部更新和成员证明，并区分 Cursor 文件同步与向量缓存的分工。 核心判断：逐层组合内容哈希，使根摘要能够代表整个数据集合，配合中间节点支持差异定位和成员验证。 如何推进：从百万文件同步的问题进入，用 A、B、C、D 构建树并演示更新与证明，再说明局限、常见应用和 Cursor 的增量索引。 …","url":"https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E7%99%BE%E4%B8%87%E4%B8%AA%E6%96%87%E4%BB%B6%EF%BC%8C%E5%8F%AA%E6%94%B9%E4%BA%86%E4%B8%80%E4%B8%AA%EF%BC%8C%E6%80%8E%E4%B9%88%E5%BF%AB%E9%80%9F%E6%89%BE%E5%87%BA%E6%9D%A5%EF%BC%9F%E4%BB%8E%20Merkle%20Tree%20%E5%88%B0%20Cursor","mainEntityOfPage":"https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E7%99%BE%E4%B8%87%E4%B8%AA%E6%96%87%E4%BB%B6%EF%BC%8C%E5%8F%AA%E6%94%B9%E4%BA%86%E4%B8%80%E4%B8%AA%EF%BC%8C%E6%80%8E%E4%B9%88%E5%BF%AB%E9%80%9F%E6%89%BE%E5%87%BA%E6%9D%A5%EF%BC%9F%E4%BB%8E%20Merkle%20Tree%20%E5%88%B0%20Cursor","dateModified":"2026-12-04","image":"https://wizardpisces.github.io/covers/merkle-tree-changed-file.png","inLanguage":"zh-CN","isAccessibleForFree":true,"author":{"@type":"Person","name":"LZ","url":"https://wizardpisces.github.io/blog/Introduction"},"publisher":{"@type":"Organization","name":"LZ AI NOTE","url":"https://wizardpisces.github.io"},"copyrightHolder":{"@type":"Organization","name":"LZ AI NOTE"},"creditText":"引用：百万个文件，只改了一个，怎么快速找出来？从 Merkle Tree 到 Cursor，LZ AI NOTE，https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E7%99%BE%E4%B8%87%E4%B8%AA%E6%96%87%E4%BB%B6%EF%BC%8C%E5%8F%AA%E6%94%B9%E4%BA%86%E4%B8%80%E4%B8%AA%EF%BC%8C%E6%80%8E%E4%B9%88%E5%BF%AB%E9%80%9F%E6%89%BE%E5%87%BA%E6%9D%A5%EF%BC%9F%E4%BB%8E%20Merkle%20Tree%20%E5%88%B0%20Cursor","about":["公众号已发布"]}</script>
+</head>
+<body>
+  <div id="app"><main><article><p>LZ AI NOTE · AI 公众号与知识站</p><h1>百万个文件，只改了一个，怎么快速找出来？从 Merkle Tree 到 Cursor</h1><!-- 写作锚点
+读者收获：能通过四份数据的例子理解分层哈希、局部更新和成员证明，并区分 Cursor 文件同步与向量缓存的分工。
+核心判断：逐层组合内容哈希，使根摘要能够代表整个数据集合，配合中间节点支持差异定位和成员验证。
+如何推进：从百万文件同步的问题进入，用 A、B、C、D 构建树并演示更新与证明，再说明局限、常见应用和 Cursor 的增量索引。
+-->
+<h1>百万个文件，只改了一个，怎么快速找出来？从 Merkle Tree 到 Cursor</h1>
+<h2><strong>一、Merkle Tree 是什么？</strong></h2>
+<p>Merkle Tree 是一种基于 Hash（哈希）的树形数据结构，主要用于<strong>高效验证大量数据是否完整、是否被篡改，以及快速定位发生变化的数据</strong>。</p>
+<p>构建方式是：</p>
+<p>将每份数据计算成 Hash，再两两组合计算父节点 Hash，逐层向上，最终得到一个 Root Hash（根哈希），用它代表整个数据集合。</p>
+<h2><strong>二、它解决了什么问题？</strong></h2>
+<p>假设有一个项目，包含 100 万个文件，现在需要将它同步到另一台机器。</p>
+<p>如何判断两台机器上的文件是否一致？</p>
+<p>最简单的方法是逐个比较 100 万个文件，但这样做有几个问题：</p>
+<ul>
+<li>数据量大，比较成本高。</li>
+<li>很难快速定位哪些文件发生了变化。</li>
+<li>如果只是修改一个文件，也可能产生大量重复处理。</li>
+</ul>
+<p>我们希望实现：</p>
+<ol>
+<li>只比较一个很小的值，就能判断整体数据是否变化。</li>
+<li>如果数据不一致，能够快速定位变化部分。</li>
+<li>验证某个数据是否存在，不需要获取全部数据。</li>
+<li>数据局部变化时，只更新相关部分。</li>
+</ol>
+<p>Merkle Tree 可以做到这些。</p>
+<h2><strong>三、Merkle Tree 的核心原理</strong></h2>
+<p>假设有 4 份数据：</p>
+<pre><code>A = Hello
+B = World
+C = Alice
+D = Bob
+</code></pre>
+<p><strong>第一步：计算叶子节点 Hash。</strong></p>
+<pre><code>HA = Hash(A)
+HB = Hash(B)
+HC = Hash(C)
+HD = Hash(D)
+</code></pre>
+<p><strong>第二步：两两组合，计算父节点 Hash。</strong></p>
+<pre><code>HAB = Hash(HA + HB)
+HCD = Hash(HC + HD)
+</code></pre>
+<p><strong>第三步：继续向上计算。</strong></p>
+<pre><code>Root = Hash(HAB + HCD)
+</code></pre>
+<p>形成如下结构：</p>
+<pre><code>             Root
+           /      \
+         HAB      HCD
+        /   \    /   \
+       HA   HB  HC   HD
+       |    |   |    |
+       A    B   C    D
+</code></pre>
+<p>这就是 Merkle Tree。</p>
+<p>沿着这棵树可以看到：</p>
+<p><strong>任何叶子节点的数据发生变化，都会导致它的 Hash 发生变化，并逐层影响到 Root。</strong></p>
+<p>因此，Root Hash 可以作为整个数据集合的数字指纹。</p>
+<p>这里依赖密码学 Hash 函数的几个性质：</p>
+<ul>
+<li>确定性：相同输入始终得到相同 Hash。</li>
+<li>雪崩效应：输入微小变化，输出 Hash 就会明显变化。</li>
+<li>抗碰撞性：很难找到两个不同输入产生相同 Hash。</li>
+</ul>
+<p>常见算法包括 SHA-256。</p>
+<h2><strong>四、它如何发现数据变化？</strong></h2>
+<p>假设 B 的内容发生变化：</p>
+<pre><code>原来：World
+现在：World!!!
+</code></pre>
+<p>那么：</p>
+<pre><code>Hash(B) 发生变化
+    ↓
+HAB 发生变化
+    ↓
+Root 发生变化
+</code></pre>
+<p>但 HCD 完全不需要重新计算。</p>
+<p>因此：</p>
+<p><strong>局部数据发生变化，只需要重新计算从对应叶子节点到根节点的路径。</strong></p>
+<p>对于 N 个叶子节点的平衡二叉树：</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>时间复杂度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初次构建</td>
+<td>O(N)</td>
+</tr>
+<tr>
+<td>单个叶子更新</td>
+<td>O(log N)</td>
+</tr>
+<tr>
+<td>Merkle Proof 验证</td>
+<td>O(log N)</td>
+</tr>
+</tbody>
+</table>
+<p>这里的复杂度不包含读取文件、网络传输等额外成本。</p>
+<h2><strong>五、Merkle Proof：如何证明某条数据存在？</strong></h2>
+<p>除了比较差异，Merkle Tree 还能证明某条数据是否属于一个集合。</p>
+<p>假设一个区块包含 100 万笔交易，我想证明交易 B 确实存在于这个区块中。</p>
+<p>一种直接的做法是获取全部交易，再从中查找。</p>
+<p>Merkle Tree 只需要提供：</p>
+<ul>
+<li>交易 B。</li>
+<li>H(A)。</li>
+<li>H(CD)。</li>
+<li>可信的 Root Hash。</li>
+</ul>
+<p>验证过程：</p>
+<pre><code>已知 B
+  ↓
+计算 HB
+  ↓
+结合 HA，计算 HAB
+  ↓
+结合 HCD，计算 Root
+  ↓
+与可信 Root 比较
+  ↓
+一致：证明 B 属于这个数据集合
+</code></pre>
+<p>整个过程不需要知道 A、C、D 的原始内容。</p>
+<p>对于 100 万条数据，平衡二叉树通常只需要约 20 个兄弟节点 Hash，就能完成证明。</p>
+<p>用于比较的 Root Hash 必须可信。区块链通常通过区块头、数字签名和共识机制等方式保证这一点。</p>
+<h2><strong>六、Merkle Tree 有什么局限性？</strong></h2>
+<table>
+<thead>
+<tr>
+<th>局限性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不能恢复数据</td>
+<td>Root Hash 只能验证，不能还原原始内容</td>
+</tr>
+<tr>
+<td>需要可信 Root</td>
+<td>如果根哈希不可信，验证就失去意义</td>
+</tr>
+<tr>
+<td>初次构建有成本</td>
+<td>需要读取数据并计算 Hash</td>
+</tr>
+<tr>
+<td>需要维护树结构</td>
+<td>插入、删除、更新都需要维护节点</td>
+</tr>
+</tbody>
+</table>
+<p>实际实现时，还要约定文件路径、节点顺序、空节点、编码方式等细节。</p>
+<p>例如，两个文件内容一样，但文件名不同，是否应该被认为相同？这取决于是否将文件路径纳入 Hash。</p>
+<h2><strong>七、Merkle Tree 的典型应用</strong></h2>
+<p><strong>1. 区块链</strong></p>
+<p>Bitcoin 将区块中的交易组织成 Merkle Tree，区块头只保存 Merkle Root。</p>
+<p>轻量级客户端可以通过 Merkle Proof 验证某笔交易是否存在，不需要下载完整区块。</p>
+<p><strong>2. Git</strong></p>
+<p>Git 使用 Merkle DAG 思想：</p>
+<ul>
+<li>Blob：文件内容。</li>
+<li>Tree：目录结构。</li>
+<li>Commit：提交信息及其引用的 Tree 和父提交。</li>
+</ul>
+<p>对象通过内容 Hash 标识。</p>
+<p>文件发生变化，对应 Blob Hash 变化，上层 Tree Hash 也会变化。</p>
+<p>因此 Git 能够高效管理版本、复用对象和检测内容变化。</p>
+<p><strong>3. 分布式存储</strong></p>
+<p>例如 IPFS，通过内容寻址和 Merkle DAG 组织数据。</p>
+<p>下载者可以通过根 Hash 验证数据是否完整、是否被篡改。</p>
+<p><strong>4. 分布式数据库</strong></p>
+<p>两个数据库副本可以分别构建 Merkle Tree。</p>
+<p>先比较 Root，如果不一致，就逐层比较子树，快速定位不同的数据范围。</p>
+<p>这种方式常用于反熵同步（Anti-Entropy）。</p>
+<h2><strong>八、重点：Cursor 为什么使用 Merkle Tree？</strong></h2>
+<p>Cursor 官方公开介绍过 Merkle Tree 在 Codebase Indexing（代码库索引）中的应用。</p>
+<p>这里要解决的是：</p>
+<p><strong>用户只修改一个文件时，没必要重新上传和索引整个代码库。</strong></p>
+<p>假设项目有 50,000 个文件。</p>
+<p>Cursor 需要对代码进行：</p>
+<ul>
+<li>Chunking：代码切分。</li>
+<li>Embedding：向量化。</li>
+<li>Vector Storage：向量存储。</li>
+</ul>
+<p>如果每次修改都重新处理全部文件，成本会很高。</p>
+<p>它的增量同步思路可以概括为：</p>
+<ol>
+<li>扫描本地代码库，计算文件 Hash。</li>
+<li>根据文件和目录 Hash 构建 Merkle Tree。</li>
+<li>将本地 Tree 与服务端 Tree 比较。</li>
+<li>逐层定位发生变化的目录和文件。</li>
+<li>只上传变化的文件，并同步删除的文件。</li>
+<li>对变化文件重新执行 Chunking 和 Embedding。</li>
+</ol>
+<p>举个例子：</p>
+<pre><code>project/
+├── src/
+│   ├── user.ts       ← 修改
+│   └── order.ts
+├── components/
+│   ├── button.tsx
+│   └── table.tsx
+└── utils/
+    ├── date.ts
+    └── format.ts
+</code></pre>
+<p>用户只修改 <code>user.ts</code>。</p>
+<p>Merkle Tree 比较后发现：</p>
+<pre><code>src/          Hash 不一致
+components/   Hash 一致
+utils/        Hash 一致
+</code></pre>
+<p>于是只需要处理 <code>src/user.ts</code>，其他文件不需要重新上传。</p>
+<h3><strong>进一步优化：Embedding Cache</strong></h3>
+<p>文件上传减少了，Embedding 的计算成本也需要控制。</p>
+<p>假设一个文件被切分成 100 个代码块，只修改了其中一个。</p>
+<p>可以对每个 Chunk 计算 Content Hash：</p>
+<pre><code>Chunk A → Hash A
+Chunk B → Hash B
+Chunk C → Hash C
+</code></pre>
+<p>然后查询 Embedding Cache：</p>
+<pre><code>Hash A → 命中 → 复用旧 Embedding
+Hash B → 未命中 → 重新计算
+Hash C → 命中 → 复用旧 Embedding
+</code></pre>
+<p>这样就只需为变化的代码块重新计算 Embedding。</p>
+<p>这三个组件各有分工：</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Merkle Tree</td>
+<td>定位变化文件</td>
+</tr>
+<tr>
+<td>Content Hash</td>
+<td>判断代码块内容是否变化</td>
+</tr>
+<tr>
+<td>Embedding Cache</td>
+<td>复用已有向量，避免重复计算</td>
+</tr>
+</tbody>
+</table>
+<p>不过，文件重新切分后，Chunk 边界可能发生变化，因此不保证其他所有 Chunk 都能命中缓存。</p>
+<h2><strong>九、AI 时代，重要性凸显</strong></h2>
+<p>Merkle Tree 本质上是一种利用 Hash 构建的分层数据摘要结构。</p>
+<p>它能做三件事：</p>
+<ol>
+<li><strong>整体校验</strong>：通过 Root Hash 判断数据集合是否发生变化。</li>
+<li><strong>增量比较</strong>：通过逐层比较 Hash，快速定位变化部分。</li>
+<li><strong>成员证明</strong>：通过 Merkle Proof，不获取全部数据就能验证某条数据是否存在。</li>
+</ol>
+<p>在工程里，这几部分的分工是：</p>
+<p><strong>Merkle Tree 负责发现变化，Content Hash 负责识别内容，Cache 负责复用计算结果。</strong></p>
+<p>它正在成为部分 AI Coding 系统实现高效代码库索引与增量同步的重要技术手段。</p>
+</article></main></div>
+  <script type="module" crossorigin src="/assets/index-Bocl9yFf.js"></script>
+</body>
+</html>

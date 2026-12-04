@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 206" role="img" aria-labelledby="title desc">
+  <title id="title">四个像素在右边界的镜像延伸</title>
+  <desc id="desc">原像素为 100、110、120、130，中心坐标为 0.5、1.5、2.5、3.5。以横坐标 4 为镜面，右侧依次为 130、120、110、100。</desc>
+  <rect width="480" height="206" rx="16" fill="#f8fafc"/>
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <text x="130" y="35" fill="#1e40af" font-size="22" font-weight="600">原像素</text>
+    <text x="350" y="35" fill="#475569" font-size="22" font-weight="600">镜像延伸</text>
+    <rect x="20" y="63" width="220" height="60" fill="#dbeafe" stroke="#93c5fd"/>
+    <rect x="240" y="63" width="220" height="60" fill="#e2e8f0" stroke="#94a3b8"/>
+    <path d="M75 63v60m55-60v60m55-60v60" stroke="#93c5fd"/>
+    <path d="M295 63v60m55-60v60m55-60v60" stroke="#94a3b8"/>
+    <path d="M240 48v116" stroke="#b45309" stroke-width="3" stroke-dasharray="6 4"/>
+    <g fill="#0f172a" font-size="24" font-weight="600">
+      <text x="47.5" y="101">100</text>
+      <text x="102.5" y="101">110</text>
+      <text x="157.5" y="101">120</text>
+      <text x="212.5" y="101">130</text>
+      <text x="267.5" y="101">130</text>
+      <text x="322.5" y="101">120</text>
+      <text x="377.5" y="101">110</text>
+      <text x="432.5" y="101">100</text>
+    </g>
+    <g fill="#334155" font-size="20">
+      <text x="47.5" y="154">0.5</text>
+      <text x="102.5" y="154">1.5</text>
+      <text x="157.5" y="154">2.5</text>
+      <text x="212.5" y="154">3.5</text>
+      <text x="267.5" y="154">4.5</text>
+      <text x="322.5" y="154">5.5</text>
+      <text x="377.5" y="154">6.5</text>
+      <text x="432.5" y="154">7.5</text>
+    </g>
+    <text x="240" y="190" fill="#92400e" font-size="20">右边界 x = 4</text>
+  </g>
+</svg>

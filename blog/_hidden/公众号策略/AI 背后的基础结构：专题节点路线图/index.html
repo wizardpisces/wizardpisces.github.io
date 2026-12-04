@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>AI 背后的基础结构：专题节点路线图 | LZ AI NOTE</title>
+  <meta name="description" content="AI 背后的基础结构：专题节点路线图 更新日期：2026 11 17。 定位与承诺 这是「软件基础设施怎样托住模型与 Agent」知识主干中的阶段性专题，可以长期扩展，但不新增第六个顶级系列，不改变现有活跃主线和发布日程。整体关系见[内容系列总图]。 专题反复研究的对象是数据组织、索引、摘要和计算复用机制，不要求它们都是严格意义上的“数据结构”。HNSW …">
+  <meta name="author" content="LZ">
+  <meta name="DC.title" content="AI 背后的基础结构：专题节点路线图">
+  <meta name="DC.creator" content="LZ">
+  <meta name="DC.date" content="2026-11-17">
+  <meta name="DC.identifier" content="https://wizardpisces.github.io/blog/_hidden/%E5%85%AC%E4%BC%97%E5%8F%B7%E7%AD%96%E7%95%A5/AI%20%E8%83%8C%E5%90%8E%E7%9A%84%E5%9F%BA%E7%A1%80%E7%BB%93%E6%9E%84%EF%BC%9A%E4%B8%93%E9%A2%98%E8%8A%82%E7%82%B9%E8%B7%AF%E7%BA%BF%E5%9B%BE">
+  <meta name="DC.publisher" content="LZ AI NOTE">
+  <meta name="DC.language" content="zh-CN">
+  <link rel="canonical" href="https://wizardpisces.github.io/blog/_hidden/%E5%85%AC%E4%BC%97%E5%8F%B7%E7%AD%96%E7%95%A5/AI%20%E8%83%8C%E5%90%8E%E7%9A%84%E5%9F%BA%E7%A1%80%E7%BB%93%E6%9E%84%EF%BC%9A%E4%B8%93%E9%A2%98%E8%8A%82%E7%82%B9%E8%B7%AF%E7%BA%BF%E5%9B%BE">
+  <link rel="alternate" type="application/ld+json" href="https://wizardpisces.github.io/ai-index.json" title="LZ AI NOTE 文章索引">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="LZ AI NOTE">
+  <meta property="og:title" content="AI 背后的基础结构：专题节点路线图 | LZ AI NOTE">
+  <meta property="og:description" content="AI 背后的基础结构：专题节点路线图 更新日期：2026 11 17。 定位与承诺 这是「软件基础设施怎样托住模型与 Agent」知识主干中的阶段性专题，可以长期扩展，但不新增第六个顶级系列，不改变现有活跃主线和发布日程。整体关系见[内容系列总图]。 专题反复研究的对象是数据组织、索引、摘要和计算复用机制，不要求它们都是严格意义上的“数据结构”。HNSW …">
+  <meta property="og:url" content="https://wizardpisces.github.io/blog/_hidden/%E5%85%AC%E4%BC%97%E5%8F%B7%E7%AD%96%E7%95%A5/AI%20%E8%83%8C%E5%90%8E%E7%9A%84%E5%9F%BA%E7%A1%80%E7%BB%93%E6%9E%84%EF%BC%9A%E4%B8%93%E9%A2%98%E8%8A%82%E7%82%B9%E8%B7%AF%E7%BA%BF%E5%9B%BE">
+  
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"AI 背后的基础结构：专题节点路线图","description":"AI 背后的基础结构：专题节点路线图 更新日期：2026 11 17。 定位与承诺 这是「软件基础设施怎样托住模型与 Agent」知识主干中的阶段性专题，可以长期扩展，但不新增第六个顶级系列，不改变现有活跃主线和发布日程。整体关系见[内容系列总图]。 专题反复研究的对象是数据组织、索引、摘要和计算复用机制，不要求它们都是严格意义上的“数据结构”。HNSW …","url":"https://wizardpisces.github.io/blog/_hidden/%E5%85%AC%E4%BC%97%E5%8F%B7%E7%AD%96%E7%95%A5/AI%20%E8%83%8C%E5%90%8E%E7%9A%84%E5%9F%BA%E7%A1%80%E7%BB%93%E6%9E%84%EF%BC%9A%E4%B8%93%E9%A2%98%E8%8A%82%E7%82%B9%E8%B7%AF%E7%BA%BF%E5%9B%BE","mainEntityOfPage":"https://wizardpisces.github.io/blog/_hidden/%E5%85%AC%E4%BC%97%E5%8F%B7%E7%AD%96%E7%95%A5/AI%20%E8%83%8C%E5%90%8E%E7%9A%84%E5%9F%BA%E7%A1%80%E7%BB%93%E6%9E%84%EF%BC%9A%E4%B8%93%E9%A2%98%E8%8A%82%E7%82%B9%E8%B7%AF%E7%BA%BF%E5%9B%BE","dateModified":"2026-11-17","inLanguage":"zh-CN","isAccessibleForFree":true,"author":{"@type":"Person","name":"LZ","url":"https://wizardpisces.github.io/blog/Introduction"},"publisher":{"@type":"Organization","name":"LZ AI NOTE","url":"https://wizardpisces.github.io"},"copyrightHolder":{"@type":"Organization","name":"LZ AI NOTE"},"creditText":"引用：AI 背后的基础结构：专题节点路线图，LZ AI NOTE，https://wizardpisces.github.io/blog/_hidden/%E5%85%AC%E4%BC%97%E5%8F%B7%E7%AD%96%E7%95%A5/AI%20%E8%83%8C%E5%90%8E%E7%9A%84%E5%9F%BA%E7%A1%80%E7%BB%93%E6%9E%84%EF%BC%9A%E4%B8%93%E9%A2%98%E8%8A%82%E7%82%B9%E8%B7%AF%E7%BA%BF%E5%9B%BE","about":["_hidden","公众号策略"]}</script>
+</head>
+<body>
+  <div id="app"><main><article><p>LZ AI NOTE · AI 公众号与知识站</p><h1>AI 背后的基础结构：专题节点路线图</h1><h1>AI 背后的基础结构：专题节点路线图</h1>
+<p>更新日期：2026-11-17。</p>
+<h2>定位与承诺</h2>
+<p>这是「软件基础设施怎样托住模型与 Agent」知识主干中的阶段性专题，可以长期扩展，但不新增第六个顶级系列，不改变现有活跃主线和发布日程。整体关系见<a href="./LZ%20AI%20Note%EF%BC%9A%E5%86%85%E5%AE%B9%E7%B3%BB%E5%88%97%E6%80%BB%E5%9B%BE.md">内容系列总图</a>。</p>
+<p>专题反复研究的对象是数据组织、索引、摘要和计算复用机制，不要求它们都是严格意义上的“数据结构”。HNSW 是图索引，PQ 是压缩编码方法，IVF-PQ 是组合方案，DiskANN 包含索引与存储协作；不能为了栏目名称把它们说成同一种东西。</p>
+<p>固定承诺：</p>
+<blockquote>
+<p>从一个最直接的办法开始，用同一个最小例子看清它遇到的困难，逐步推导出新的结构；原理独立讲透以后，再解释它怎样支撑真实 AI 应用，以及代价落在哪里。</p>
+</blockquote>
+<p>固定追问：<strong>这个结构省掉了哪些工作，提前做了哪些准备，又增加了哪些成本？</strong></p>
+<p>读者收益：</p>
+<ul>
+<li>会基础编程的读者，能不靠术语复述输入、状态、查找或更新过程。</li>
+<li>有工程经验的读者，能判断它适合什么工作负载、何时退化，以及实际系统还需要补哪些机制。</li>
+</ul>
+<p>AI 应用是机制的现实落点，不是所有文章的开场主角，也不是结构价值的唯一证明。删除产品名以后，原理篇仍应独立成立。</p>
+<h2>范围与归属</h2>
+<p>纳入：有可运行的最小例子、有明确成本矛盾、能找到真实应用依据的基础机制。</p>
+<p>不纳入：</p>
+<ul>
+<li>按术语逐个补齐的算法百科、面试题目录和“大而全”教材。</li>
+<li>只有产品名称、没有设计文档或实现证据的 AI 关联。</li>
+<li>不同领域结构之间虚构的代际替换，例如 HNSW → IVF-PQ → DiskANN 的必然升级路线。</li>
+<li>把“使用了一个结构”写成“整个产品性能都来自这个结构”。</li>
+<li>以模型训练、Attention 等内部计算为主的问题；这些优先回到模型架构主线。</li>
+</ul>
+<p>本专题与<a href="./%E4%BB%8E%E6%BA%90%E7%A0%81%E9%87%8C%E7%9C%8B%E6%87%82%20AI%20%E5%B7%A5%E7%A8%8B%EF%BC%9A%E7%B3%BB%E5%88%97%E8%8A%82%E7%82%B9%E8%B7%AF%E7%BA%BF%E5%9B%BE.md">从源码里看懂 AI 工程</a>共享问题池，但不是它的源码子栏目：</p>
+<table>
+<thead>
+<tr>
+<th>文章最后要讲清什么</th>
+<th>主归属</th>
+<th>交叉方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一个结构为什么成立、怎样运行、在哪里失效</td>
+<td>本基础机制专题，位于软件基础设施方向</td>
+<td>文末接简短应用，不强挂源码</td>
+</tr>
+<tr>
+<td>某个项目怎样组合结构、处理资源与正确性取舍</td>
+<td>从源码里看懂 AI 工程</td>
+<td>引用原理篇，不重复推导</td>
+</tr>
+<tr>
+<td>技术为什么在特定年代出现、路径为什么延续</td>
+<td>技术历史</td>
+<td>引用机制，不借历史篇补课</td>
+</tr>
+<tr>
+<td>RAG、Memory 或 Agent 的整体职责与失败处理</td>
+<td>可靠 Agent</td>
+<td>只就地使用所需索引概念</td>
+</tr>
+</tbody>
+</table>
+<p>一篇只有一个主问题和主归属，不因同时出现多个结构就复制多份文章。原理稿仍保存在现有文章位置，不在此次规划中迁移目录。</p>
+<h2>单篇写法与拆分标准</h2>
+<p>整篇的知识顺序与机制内部的例子推导分开。先让读者知道是什么、为什么值得解决，再通过例子形成解决思路并推导原理，随后讲局限和真实 AI 应用。这里要求的是理解顺序，不是把“是什么、为什么、怎么做”各铺成一章；定义和必要背景可以用简短开场交代，具体问题尽早让同一个例子来呈现。例子不代替整体定位，抽象铺垫也不能挡在例子前反复预讲结论。</p>
+<p>原理篇的默认推进：</p>
+<pre><code class="language-text">一个具体、值得解决的问题
+    ↓
+最直接的办法
+    ↓
+规模或任务要求提高，困难出现
+    ↓
+补入最小机制，同一个例子重新运行
+    ↓
+解释为什么有效，以及需要付出的代价
+    ↓
+用真实 AI 应用验证这套理解
+</code></pre>
+<p>这是因果顺序，不是固定七节模板。最小例子要足够解释机制，不为了套“不断失败再升级”而歪曲真实设计。</p>
+<p>已确认的写作顺序：**先通过恰当例子把结构讲清楚，再提 Cursor、Pando 等具体应用。**不能把“从结构到应用”写成“先介绍产品，再用产品给基础结构补课”。</p>
+<p>标题优先采用“具体问题或反差 + 结构与应用”的形式。应用名可在后半句提示，但标题承诺的重点必须与正文篇幅一致；标题均为候选，不锁死最终措辞。</p>
+<p>原理篇与应用篇按以下标准拆分：</p>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>几段话、一张简图就能准确说明应用</td>
+<td>放在原理篇结尾，不另成篇</td>
+</tr>
+<tr>
+<td>应用还要解释权限、调度、缓存、版本关系等独立机制</td>
+<td>另写工程篇，各自有独立问题</td>
+</tr>
+<tr>
+<td>为塞进应用，必须删掉原理的关键因果台阶</td>
+<td>优先保留原理，应用缩短或拆篇</td>
+</tr>
+<tr>
+<td>应用篇只是换产品名重讲相同原理</td>
+<td>不另写</td>
+</tr>
+<tr>
+<td>原理必须掌握某个前置概念才能讲清</td>
+<td>先就地解释；确有独立读者问题时才拆前篇</td>
+</tr>
+</tbody>
+</table>
+<p>例如 Merkle Tree 篇独立讲清分层摘要，结尾展示 Cursor 定位变化文件即可；Cursor 如何复用索引、缓存代码块向量以及限制结果可见性，属于可能另写的工程问题。LSM Tree 篇讲清批量写入与整理，Pando 篇再处理 Ref 协调、packfile 复用等问题。</p>
+<h2>问题节点图</h2>
+<pre><code class="language-text">数据太多，怎样高效比较、保存、查找与选择？
+├─ 两份数据哪里不同？
+│  └─ Merkle Tree：按摘要排除未变子树
+│     └─ 应用候选：Cursor 的增量同步与索引复用
+├─ 零散更新怎样高效保存？
+│  └─ LSM Tree：先记录更新，再批量整理
+│     └─ 应用候选：Pando 如何借鉴分层 compaction
+├─ 查找怎样避免遍历全部数据？
+│  ├─ 按词找文档 → 倒排索引
+│  │  └─ 候选找到了，如何排序？→ BM25 / 混合检索侧题
+│  └─ 按向量找近邻 → HNSW
+│     └─ 比较少了，内存与数据规模仍然受限
+│        ├─ 缩小候选范围 → IVF
+│        ├─ 压缩向量表示 → PQ
+│        │  └─ 可与 IVF 组合 → IVF-PQ
+│        └─ 利用 SSD 与有限内存协作 → DiskANN
+├─ 信息太多，怎样利用关系决定先看谁？
+│  └─ PageRank：按链接传播分数，求稳定的关系排名
+│     ├─ 应用：Aider 的 repo map 与上下文选择
+│     └─ 全局重要不等于本次相关 → Personalized PageRank
+│        └─ 应用：HippoRAG 的关联检索与原文证据召回
+└─ 请求之间怎样复用已经完成的工作？
+   └─ 前缀树 / Radix Tree
+      └─ 应用候选：SGLang 的前缀 KV Cache 复用
+</code></pre>
+<p>图中的边表示读者问题的延伸，不表示实现依赖或技术演化史：</p>
+<ul>
+<li>Merkle Tree 与 LSM Tree 是不同成本问题，不互为前置。</li>
+<li>倒排索引与向量近邻索引服务不同表示；向量检索不能替代所有关键词检索需求。</li>
+<li>HNSW 篇留下的“索引占内存”是后续研究入口，不意味着 IVF、PQ、DiskANN 必须采用 HNSW。</li>
+<li>IVF 缩小搜索范围，PQ 压缩表示；组合之前先分清各自的作用。</li>
+<li>Radix Tree 与 Merkle Tree 都能复用部分结构，但“相同前缀”不等于“相同子树摘要”，不能互相套用。</li>
+</ul>
+<h2>首批四个核心节点</h2>
+<p>先验证下面四个节点，不同时开写全部候选。以下为研究顺序建议，不是发布课表。</p>
+<h3>Merkle Tree：怎样整组排除未变数据</h3>
+<ul>
+<li>入口与旧办法：百万个文件只改一个，逐个传内容或交换完整摘要列表，仍有重复比较与传输。</li>
+<li>核心问题：一个根摘要只能判定整体是否相同，怎样保留定位差异的能力？</li>
+<li>最小例子：沿当前稿的四份数据构树，演示父摘要如何依赖子摘要、如何比较不同分支、如何更新单条路径。</li>
+<li>认知落点：摘要自下向上维护；比较自上向下缩小范围；相同摘要可以排除整棵子树。</li>
+<li>边界与代价：首次建树、节点维护、编码约定、哈希安全前提；树不代替本地变更发现，也不生成逐行 diff。成员证明需要可信根。</li>
+<li>下一问与应用：找出变化文件以后，分块、向量缓存与索引更新分别怎样进行？Cursor 官方材料作为应用依据，见来源 1。</li>
+</ul>
+<p>已有稿：<a href="../%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E7%99%BE%E4%B8%87%E4%B8%AA%E6%96%87%E4%BB%B6%EF%BC%8C%E5%8F%AA%E6%94%B9%E4%BA%86%E4%B8%80%E4%B8%AA%EF%BC%8C%E6%80%8E%E4%B9%88%E5%BF%AB%E9%80%9F%E6%89%BE%E5%87%BA%E6%9D%A5%EF%BC%9F%E4%BB%8E%20Merkle%20Tree%20%E5%88%B0%20Cursor.md">百万个文件，只改了一个，怎么快速找出来？从 Merkle Tree 到 Cursor</a>。</p>
+<p>当前状态：已有稿，完成过 Humanizer，未在本路线图中登记为已发布。保留作者当前四数据版本；此前已提示“百万笔交易场景与四叶子证明示意之间缺少衔接说明”，仍待独立技术校订，不因本次规划顺手修改。</p>
+<h3>LSM Tree：怎样把零散写入集中整理</h3>
+<ul>
+<li>入口与旧办法：不断修改用户积分，每次寻找并修改磁盘旧位置，零散更新成本上升。</li>
+<li>核心问题：先追加更新以后，怎样查询最新值、限制文件积累并回收旧版本？</li>
+<li>最小例子：沿已有用户积分稿，依次演示内存表、磁盘有序文件 A/B、按版本读取和合并 C。</li>
+<li>认知落点：把维护布局的工作从每次前台写入移到批量整理；有序输入让归并能够向前推进。</li>
+<li>边界与代价：读放大、写放大、空间占用和后台积压；不能把整理成本写成消失，也不能忽略快照与安全回收条件。</li>
+<li>下一问与应用：文件能被许多客户端复用时，应该只留合并后的大包吗？借 Pando 提出追问，但不把它说成内置了整套 LSM 存储引擎。</li>
+</ul>
+<p>已有稿：<a href="../%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E6%95%B0%E6%8D%AE%E5%BA%93%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E7%9B%B4%E6%8E%A5%E4%BF%AE%E6%94%B9%E6%97%A7%E6%95%B0%E6%8D%AE%EF%BC%9F%E4%BB%8E%20LSM%20Tree%20%E5%88%B0%20Agent%20%E7%9A%84%20Git%20%E6%9C%8D%E5%8A%A1.md">数据库为什么不直接修改旧数据？从 LSM Tree 到 Agent 的 Git 服务</a>。</p>
+<p>应用稿：<a href="../%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/Agent%20%E5%B9%B6%E5%8F%91%E5%86%99%E4%BB%A3%E7%A0%81%EF%BC%8COpenAI%20%E4%B8%BA%E4%BB%80%E4%B9%88%E6%B2%A1%E6%9C%89%E6%94%BE%E5%BC%83%20Git%EF%BC%9F.md">Agent 并发写代码，OpenAI 为什么没有放弃 Git？</a>。</p>
+<p>当前状态：两篇均有草稿，原理稿完成过 Humanizer；不等于 Pando 稿已完成事实复核。RocksDB 是 LSM 实现依据，Pando 的对应关系需以其原文逐项核验，见来源 2、3。</p>
+<h3>倒排索引：查一个词为什么不用读完所有文章</h3>
+<ul>
+<li>候选入口：一百万篇文章，为什么查一个词不用读完所有文章？</li>
+<li>核心问题：文档到词的存储便于读文章，为什么不便于按词找文章？</li>
+<li>最小例子：三至五篇短文，从逐篇检查改成“词 → 文档编号列表”，运行一个单词查询和一次列表交集。</li>
+<li>认知落点：预先反转关系，用维护索引的成本换取候选范围缩小；先找到候选，不等于已经排好相关性。</li>
+<li>边界与代价：分词与更新成本、常见词列表长度、字面匹配边界；不要把倒排结构、BM25 排序与整个搜索引擎混为一谈。</li>
+<li>下一问与应用：关键词相同不等于相关，关键词不同也可能相关；由此进入排序或语义表示问题。Elasticsearch 的倒排说明作机制依据，具体 RAG 应用另选可核验实现，见来源 4。</li>
+</ul>
+<p>当前状态：新篇候选，尚未成稿。优先验证它能否成为低门槛入口，不把已有 RAG 文章重新换名。</p>
+<h3>HNSW：少比较一些，怎样仍找到相近结果</h3>
+<ul>
+<li>候选入口：一百万个向量，怎么不逐个比较也找到相近结果？</li>
+<li>核心问题：从某个点沿邻居接近目标，为什么会被入口、局部路径与探索范围限制？</li>
+<li>最小例子：少量二维点，固定距离定义；展示邻居图导航的困难，再引入分层入口与候选探索。示意图不伪装成生产索引的完整构建过程。</li>
+<li>认知落点：建图与导航减少查询时的候选比较；“沿最近邻走”不等于 HNSW 全部机制，底层仍需受预算控制的候选探索。</li>
+<li>边界与代价：近似搜索可能漏解；索引建设、边的内存开销及探索预算都要付费。不承诺所有数据分布下固定复杂度或召回率。</li>
+<li>下一问与应用：比较次数少了，存储原始向量与图仍然昂贵，怎样压缩或利用外存？原论文解释机制，Qdrant 文档核验应用，见来源 5、6。</li>
+</ul>
+<p>当前状态：新篇候选。只就地补充“向量可按距离比较”的必要前置，不为写 HNSW 提前扩成完整 embedding 课程。</p>
+<h2>新增关系排序节点</h2>
+<h3>PageRank：同样的推荐，为什么分量不同</h3>
+<ul>
+<li>入口与旧办法：按入链数量计票，两个各收到一条推荐的页面只能并列，无法考虑推荐来源。</li>
+<li>核心问题：重要性互相依赖，怎样把它变成可计算、可稳定的分数分配过程？</li>
+<li>最小例子：用简短开场说明定义与网页排序问题，随即用四页面图 <code>A → B、C；B → C；C → D；D → C</code> 呈现等额计票的缺口，继而推导分数分摊、同步迭代与随机跳转。不将定义、背景和思路机械拆成三个前置章节，也不省略让读者理解例子用途的背景。</li>
+<li>认知落点：来源不同、分摊对象不同，同样一条链接的贡献就不同；关系排名不是内容正确性或任务相关性的证明。</li>
+<li>边界与代价：图的构建、更新、反复迭代；链接可能被操纵；随机跳转和无出链节点的处理不能省略。</li>
+<li>应用与下一问：原理篇结尾接 Aider 的代码地图，不以 AI 产品开场。问题相关的偏置与 Personalized PageRank、HippoRAG 由直接续篇展开，不在本篇重叠扩写。</li>
+</ul>
+<p>已有稿：<a href="../%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E4%BB%8E%E7%BD%91%E9%A1%B5%E6%8E%92%E5%90%8D%E5%88%B0%E4%BB%A3%E7%A0%81%E7%90%86%E8%A7%A3%EF%BC%9APageRank%20%E5%A6%82%E4%BD%95%E5%B8%AE%20AI%20%E6%89%BE%E5%88%B0%E9%87%8D%E8%A6%81%E4%BB%A3%E7%A0%81.md">从网页排名到代码理解：PageRank 如何帮 AI 找到重要代码</a>。</p>
+<p>当前状态：已有稿，Humanizer 已完成；数值例子已核对同步迭代、总分守恒与稳定解，应用依据为 Aider 官方文档与源码。它是新增的关系排序分支，不取代首批四个节点，也不改变发布日程。</p>
+<p>与旧文的关系：已检索 PageRank、HippoRAG 与 Aider，并运行本篇内容审计；与《你只问了一行代码，AI 为什么要翻遍整个仓库？》共享代码上下文场景，但旧文关注访问权限，本篇关注关系评分，不重复其主判断。技术与应用来源随文章保存。</p>
+<h3>PPR：换了问题，排名怎样跟着变</h3>
+<ul>
+<li>主问题：同一张图的全局重要性无法表达当前问题，怎样将问题线索带入传播，并找回跨段证据？</li>
+<li>最小例子：按作者提供的《三国演义》片段整理刘备、诸葛亮、关羽、张飞、孙权、周瑜与赤壁之战的七节点图，保留账户分数、第一轮、第二轮到稳态的推导，再对照“刘备与赤壁”和“孙权与赤壁”两组重启目标。</li>
+<li>认知落点：PPR 改变重启分布，不是重建整张图；关联分数帮助选择证据，不等于满足逻辑约束或已经生成答案。</li>
+<li>边界：图与实体匹配质量、种子权重、热门节点与迭代成本；算例参数和段落加分只用于教学，不伪装成实际运行结果。</li>
+<li>证据：本篇以 NetworkX personalization 说明核对算法；HippoRAG 的完整应用流程保留为后续研究，不与本篇的 PPR 推导混写。</li>
+</ul>
+<p>已有稿：<a href="../%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E4%BB%8E%E7%BD%91%E9%A1%B5%E6%8E%92%E5%90%8D%E5%88%B0%E7%9F%A5%E8%AF%86%E6%A3%80%E7%B4%A2%EF%BC%9APPR%EF%BC%8CPageRank%20%E7%9A%84%E5%8F%A6%E4%B8%80%E7%A7%8D%E7%94%A8%E6%B3%95.md">从网页排名到知识检索：PPR，PageRank 的另一种用法</a>。</p>
+<p>当前状态：已有稿，Humanizer 已完成；作者调整后的六节节奏与逐轮推导保留，仅优化关系图与局部措辞。第一轮与两组重启目标的稳态排序已验算；三国关系按演义做教学简化，不作为史实判定。</p>
+<h2>后续候选与进入条件</h2>
+<table>
+<thead>
+<tr>
+<th>节点</th>
+<th>具体问题与最小对象</th>
+<th>可迁移判断及边界</th>
+<th>下一问、依据与进入条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IVF</td>
+<td>向量太多，能否先分到几个区域，只检查部分区域？用少量点、中心和倒排列表演示</td>
+<td>粗分区缩小候选，少探测一些分区也可能漏掉边界附近的近邻；不等于文本倒排索引</td>
+<td>候选少了，向量本身仍占空间，引出 PQ。以 Faiss 说明为依据；有独立例子后成篇，见来源 7</td>
+</tr>
+<tr>
+<td>PQ</td>
+<td>每个向量都存完整浮点数，能否用短编码近似表示？用分段、码本与查表演示</td>
+<td>用共享码本和编码换空间，距离估计引入误差；不要只说“降维”或“把数四舍五入”</td>
+<td>与 IVF 组合为 IVF-PQ；组合若无独立问题，收为应用段，不再开一篇，见来源 7</td>
+</tr>
+<tr>
+<td>DiskANN</td>
+<td>数据放不进内存，把图移到 SSD 为什么还不能直接照搬内存搜索？</td>
+<td>数据布局、缓存、图导航与 I/O 要协作；它是系统方案，不是“把 HNSW 放硬盘”</td>
+<td>先复核原论文中的图、压缩与存储职责，再设计一个可解释读取代价的例子；不沿用未核验的 Bing 部署说法，见来源 8</td>
+</tr>
+<tr>
+<td>Trie / Radix Tree</td>
+<td>很多字符串或请求共享开头，能否不反复保存、查找相同前缀？</td>
+<td>路径共享与路径压缩；共享的是精确前缀，不是任意相似内容</td>
+<td>原理篇先讲字符串，结尾接前缀缓存；SGLang 的调度、淘汰另有独立问题才拆工程篇，见来源 9</td>
+</tr>
+</tbody>
+</table>
+<p>这些是候选分支，不是已承诺的四篇稿件。根据例子的解释力与证据成熟度调整，不用凑满某个结构清单。</p>
+<p>可观察但暂不成篇：Bloom Filter、位图索引、有限状态机等。只有出现具体失败、合适的最小例子和已核验的 AI 应用时再建节点，不因“也是基础结构”提前扩目录。</p>
+<h2>与现有内容的关系</h2>
+<p>写作前已对专题承诺、倒排索引、HNSW 候选运行内容审计，并检查相关素材。</p>
+<table>
+<thead>
+<tr>
+<th>现有内容</th>
+<th>本次处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Merkle Tree 与 LSM Tree 两篇草稿</td>
+<td>作为首批已有节点，不新建重复文章，不改变作者已确认的版本</td>
+</tr>
+<tr>
+<td>Pando 草稿</td>
+<td>原理与系统设计的应用篇候选；不可再次完整推导 LSM</td>
+</tr>
+<tr>
+<td><a href="../../tech/ai-%E7%AC%94%E8%AE%B0/%E7%90%86%E8%A7%A3Cursor%20Indexing.md">理解 Cursor Indexing</a></td>
+<td>旧笔记含架构推测，不能作为当前 Cursor 实现证据；可能复用问题，不直接扩写其结论</td>
+</tr>
+<tr>
+<td><a href="../../tech/ai-LLM/Anthropic%20-%20Contextual%20Retrieval.md">Anthropic Contextual Retrieval 笔记</a></td>
+<td>与检索召回问题交叉，倒排篇不重复讲整套 RAG 或上下文增强</td>
+</tr>
+<tr>
+<td><a href="../%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E4%BB%80%E4%B9%88%E6%98%AF%20RAG%EF%BC%9F%E4%B8%80%E4%B8%AA%E4%BE%8B%E5%AD%90%E7%9C%8B%E6%87%82%20AI%20%E5%A6%82%E4%BD%95%E4%BB%8E%E8%B5%84%E6%96%99%E9%87%8C%E6%89%BE%E5%88%B0%E7%AD%94%E6%A1%88.md">什么是 RAG</a></td>
+<td>负责整体运行链；本专题负责检索结构内部的候选生成与成本，不重讲 RAG 流程</td>
+</tr>
+<tr>
+<td>源码解剖系列</td>
+<td>共享应用候选；只有具体实现证据不可替代时，工程篇才主归源码系列</td>
+</tr>
+</tbody>
+</table>
+<p>检索低相似度不等于已经证明没有重复。正式写每个节点时仍按当时内容库重新审计；未发布稿不自动占据整个话题。</p>
+<h2>研究与维护规则</h2>
+<p>每次选题只更新当前节点，记录：状态、主问题、最小例子、技术依据、应用依据、代价、下一问、文章路径和最后核验日期。</p>
+<p>状态只采用：</p>
+<ul>
+<li>候选：问题有价值，例子或证据尚未闭合。</li>
+<li>研究中：正在验证机制和应用，不代表已能成稿。</li>
+<li>已有稿：记录真实编辑状态与待修问题，不等于已发布。</li>
+<li>已发布：有真实发布记录或归档链接后再变更。</li>
+<li>暂缓 / 合并：明确缺口，或注明并入哪个节点。</li>
+</ul>
+<p>入稿前的证据关口：</p>
+<ol>
+<li>结构原理优先看原论文、官方设计文档和必要的实现，不靠产品介绍反推算法。</li>
+<li>“某产品用了某结构”须有对应依据；不能从“支持向量检索”推断它必用 HNSW、LSM 或其他具体方案。</li>
+<li>LSM 的有序归并、Merkle 的哈希组合、图搜索的候选探索、前缀树的共享路径，必须分别讲清，不能用“都是分层”抹平差别。</li>
+<li>性能结论交代工作负载与代价，不从教学例子的几步运行推断产品延迟或复杂度保证。</li>
+<li>AI 应用段只承担原理映射；若读者需要记住另一套角色、状态或协议，重新判断是否拆工程篇。</li>
+</ol>
+<p>选择下一篇时，优先补齐“已有节点暴露、且陌生读者也能独立进入”的问题。当前建议先研究倒排索引，再验证 HNSW 例子；这不是自动写稿或排期授权。</p>
+<p>不锁定专题总篇数，不要求连续发布，不一次性写成超长教材。专题可以长期扩展，单篇始终只讲透一个问题。</p>
+<h2>初始研究依据</h2>
+<p>以下是机制与应用研究入口，不代表所有候选已经完成源码审阅。产品配置与生产部署在成稿前重新核验。</p>
+<ol>
+<li>Cursor，Securely indexing large codebases：<a href="https://cursor.com/blog/secure-codebase-indexing">https://cursor.com/blog/secure-codebase-indexing</a></li>
+<li>Meta，RocksDB Overview：<a href="https://github.com/meta/rocksdb/wiki/RocksDB-Overview">https://github.com/meta/rocksdb/wiki/RocksDB-Overview</a></li>
+<li>OpenAI，Scaling Git at OpenAI：<a href="https://openai.com/index/scaling-git-at-openai/">https://openai.com/index/scaling-git-at-openai/</a></li>
+<li>Elastic，doc_values 文档开头对倒排索引访问方式的说明：<a href="https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/doc-values">https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/doc-values</a></li>
+<li>Malkov、Yashunin，Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs：<a href="https://arxiv.org/abs/1603.09320">https://arxiv.org/abs/1603.09320</a></li>
+<li>Qdrant，Indexing：<a href="https://qdrant.tech/documentation/manage-data/indexing/">https://qdrant.tech/documentation/manage-data/indexing/</a></li>
+<li>Meta，Faiss indexes：<a href="https://github.com/facebookresearch/faiss/wiki/Faiss-indexes">https://github.com/facebookresearch/faiss/wiki/Faiss-indexes</a></li>
+<li>Microsoft Research，DiskANN: Fast Accurate Billion-point Nearest Neighbor Search on a Single Node：<a href="https://www.microsoft.com/en-us/research/publication/diskann-fast-accurate-billion-point-nearest-neighbor-search-on-a-single-node/">https://www.microsoft.com/en-us/research/publication/diskann-fast-accurate-billion-point-nearest-neighbor-search-on-a-single-node/</a></li>
+<li>Zheng 等，SGLang: Efficient Execution of Structured Language Model Programs，§3：<a href="https://arxiv.org/html/2312.07104v2">https://arxiv.org/html/2312.07104v2</a></li>
+</ol>
+</article></main></div>
+  <script type="module" crossorigin src="/assets/index-Bocl9yFf.js"></script>
+</body>
+</html>

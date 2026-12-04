@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Super Agent：阶段推进与验收 | LZ AI NOTE</title>
+  <meta name="description" content="Super Agent：阶段推进与验收 核心流程 1\. Super Agent 任务能力与进度 能力 进度 任务 : : : Super Agent Web 端骨架搭建 基础完成 [Ze Liu] Feature 编排视图（依赖图） Agent 依赖图 等任务可视化 Super agent Server 骨架搭建 开发中 [Ze Liu] Super a…">
+  <meta name="author" content="LZ">
+  <meta name="DC.title" content="Super Agent：阶段推进与验收">
+  <meta name="DC.creator" content="LZ">
+  <meta name="DC.date" content="2026-12-03">
+  <meta name="DC.identifier" content="https://wizardpisces.github.io/blog/_hidden/coding-agent%20%E6%96%B9%E6%A1%88/Super%20Agent%EF%BC%9A%E9%98%B6%E6%AE%B5%E6%8E%A8%E8%BF%9B%E4%B8%8E%E9%AA%8C%E6%94%B6">
+  <meta name="DC.publisher" content="LZ AI NOTE">
+  <meta name="DC.language" content="zh-CN">
+  <link rel="canonical" href="https://wizardpisces.github.io/blog/_hidden/coding-agent%20%E6%96%B9%E6%A1%88/Super%20Agent%EF%BC%9A%E9%98%B6%E6%AE%B5%E6%8E%A8%E8%BF%9B%E4%B8%8E%E9%AA%8C%E6%94%B6">
+  <link rel="alternate" type="application/ld+json" href="https://wizardpisces.github.io/ai-index.json" title="LZ AI NOTE 文章索引">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="LZ AI NOTE">
+  <meta property="og:title" content="Super Agent：阶段推进与验收 | LZ AI NOTE">
+  <meta property="og:description" content="Super Agent：阶段推进与验收 核心流程 1\. Super Agent 任务能力与进度 能力 进度 任务 : : : Super Agent Web 端骨架搭建 基础完成 [Ze Liu] Feature 编排视图（依赖图） Agent 依赖图 等任务可视化 Super agent Server 骨架搭建 开发中 [Ze Liu] Super a…">
+  <meta property="og:url" content="https://wizardpisces.github.io/blog/_hidden/coding-agent%20%E6%96%B9%E6%A1%88/Super%20Agent%EF%BC%9A%E9%98%B6%E6%AE%B5%E6%8E%A8%E8%BF%9B%E4%B8%8E%E9%AA%8C%E6%94%B6">
+  
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Super Agent：阶段推进与验收","description":"Super Agent：阶段推进与验收 核心流程 1\\. Super Agent 任务能力与进度 能力 进度 任务 : : : Super Agent Web 端骨架搭建 基础完成 [Ze Liu] Feature 编排视图（依赖图） Agent 依赖图 等任务可视化 Super agent Server 骨架搭建 开发中 [Ze Liu] Super a…","url":"https://wizardpisces.github.io/blog/_hidden/coding-agent%20%E6%96%B9%E6%A1%88/Super%20Agent%EF%BC%9A%E9%98%B6%E6%AE%B5%E6%8E%A8%E8%BF%9B%E4%B8%8E%E9%AA%8C%E6%94%B6","mainEntityOfPage":"https://wizardpisces.github.io/blog/_hidden/coding-agent%20%E6%96%B9%E6%A1%88/Super%20Agent%EF%BC%9A%E9%98%B6%E6%AE%B5%E6%8E%A8%E8%BF%9B%E4%B8%8E%E9%AA%8C%E6%94%B6","dateModified":"2026-12-03","inLanguage":"zh-CN","isAccessibleForFree":true,"author":{"@type":"Person","name":"LZ","url":"https://wizardpisces.github.io/blog/Introduction"},"publisher":{"@type":"Organization","name":"LZ AI NOTE","url":"https://wizardpisces.github.io"},"copyrightHolder":{"@type":"Organization","name":"LZ AI NOTE"},"creditText":"引用：Super Agent：阶段推进与验收，LZ AI NOTE，https://wizardpisces.github.io/blog/_hidden/coding-agent%20%E6%96%B9%E6%A1%88/Super%20Agent%EF%BC%9A%E9%98%B6%E6%AE%B5%E6%8E%A8%E8%BF%9B%E4%B8%8E%E9%AA%8C%E6%94%B6","about":["_hidden","coding-agent 方案"]}</script>
+</head>
+<body>
+  <div id="app"><main><article><p>LZ AI NOTE · AI 公众号与知识站</p><h1>Super Agent：阶段推进与验收</h1><h1>Super Agent：阶段推进与验收</h1>
+<h2>核心流程</h2>
+<pre><code>上游需求 → Feature 图 → 关联 Figma → Agent 图 → PRD
+              ↕ 人工介入 / 打补丁 / 确认版本
+         按依赖派发 → 子 Agent 领单、交付 → Feature 验收
+         → Merge Agent 生成候选 → 集成验收 → 回传上游
+
+Trace + 规划／执行／验收记录
+         → 固定 Baseline → 评估 → 新 Case → 优化 → 回归
+         → 提议改进 → 人工审核 → 试用或回退
+</code></pre>
+<h2>1. Super Agent 任务能力与进度</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">能力</th>
+<th style="text-align:left">进度</th>
+<th style="text-align:left">任务</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">Super Agent Web 端骨架搭建</td>
+<td style="text-align:left">基础完成 <a href="mailto:liuze@shopee.com">Ze Liu</a></td>
+<td style="text-align:left">Feature 编排视图（依赖图）Agent 依赖图 等任务可视化</td>
+</tr>
+<tr>
+<td style="text-align:left">Super agent Server 骨架搭建</td>
+<td style="text-align:left">开发中 <a href="mailto:liuze@shopee.com">Ze Liu</a></td>
+<td style="text-align:left">Super agent 的骨架搭建各种服务 APIagent 工作区协议的数据结构约定等等</td>
+</tr>
+<tr>
+<td style="text-align:left">Plan Agent</td>
+<td style="text-align:left">开发中 <a href="mailto:liuze@shopee.com">Ze Liu</a></td>
+<td style="text-align:left">完成 PRD → Feature 图→ Figma 关联 → Agent 图。Feature DAG 的数据流拆分Figma 启发式关联 -&gt; 完备性关联Agent 图注册Plan Reviewer（feature拆分完整性，独立性检查）等等</td>
+</tr>
+<tr>
+<td style="text-align:left">人工修正入口</td>
+<td style="text-align:left">待开发 <a href="mailto:liuze@shopee.com">Ze Liu</a></td>
+<td style="text-align:left">补充设计稿，增删改 feature ，调整整体规划feature 的修改策略：评估需求变动或者用户意图，评估影响范围，分别对进行中，完成的，以及未开始的 feature 使用不同的策略进行修正规划变更是否影响原 Feature 的目标和验收标准？ 原 Feature 是否已经开始执行？ 新需求是否依赖原 Feature 的产出？ 如果不处理变更，原 Feature 是否仍然有独立交付价值？</td>
+</tr>
+<tr>
+<td style="text-align:left">Drive Agent</td>
+<td style="text-align:left">待开发</td>
+<td style="text-align:left">驱动任务的发布粒度与任务流管理（任务发布时机，协议标准等）</td>
+</tr>
+<tr>
+<td style="text-align:left">子 Agent 优化</td>
+<td style="text-align:left">待开发 <a href="mailto:yangyang@shopee.com">Yang Yang</a><a href="mailto:hongkai.ma@shopee.com">Hongkai Ma</a><a href="mailto:haisheng.zheng@shopee.com">Haisheng Zheng</a></td>
+<td style="text-align:left">优化已有流程，使得流程更加简洁（评估下有哪些环节可以优化的）</td>
+</tr>
+<tr>
+<td style="text-align:left">子 Agent 集成到 super Agent</td>
+<td style="text-align:left">待开发</td>
+<td style="text-align:left">用真实执行者验证领单、取上下文、消费产物、回执和异常恢复等。</td>
+</tr>
+<tr>
+<td style="text-align:left">Merge Agent</td>
+<td style="text-align:left">待开发</td>
+<td style="text-align:left">当前版本 Feature 全部完成后，Integration Queue 串行集成，整体验收（按照 DAG merge）。</td>
+</tr>
+<tr>
+<td style="text-align:left">上游集成到 Code Agent</td>
+<td style="text-align:left">待开发</td>
+<td style="text-align:left">接收上游需求和PB 等依赖，回传交付状态merge 分支。</td>
+</tr>
+<tr>
+<td style="text-align:left">Trace</td>
+<td style="text-align:left">待开发</td>
+<td style="text-align:left">验收从一次规划或派发追到输入、确认版、执行回执和结果。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>验收</strong>　跑通一单含两个 Feature 的真实需求，覆盖人工补丁、一次产物交接、候选合并和集成验收。补演练一次缺产物或合并冲突，确认能定位、修复、重跑。执行者按需求选。</p>
+<h2>2. 固定 Baseline</h2>
+<ul>
+<li>选首批 Case，覆盖简单交付、跨节点依赖、人工变更和集成冲突。</li>
+<li>固定 PRD／设计版本、仓库基线、Agent 版本和验收条件。保存 Super 首次输出与人工修订；有原流程记录的 Case 保留同口径对照。</li>
+</ul>
+<p><strong>验收</strong>　同一 Case 能重跑，能查到输入、规划、补丁、执行、合并候选和最终结果。</p>
+<h2>3. 建立基本评估机制</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">关注点</th>
+<th style="text-align:left">最小评估项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">规划</td>
+<td style="text-align:left">需求遗漏、Feature 边界、Figma 错绑、错误依赖、人工修订量</td>
+</tr>
+<tr>
+<td style="text-align:left">编排与介入</td>
+<td style="text-align:left">误派发、误阻塞、变更后重跑范围、首个 Feature 验收耗时</td>
+</tr>
+<tr>
+<td style="text-align:left">集成交付</td>
+<td style="text-align:left">候选提交可追溯、构建和测试结果、最终人工验收</td>
+</tr>
+</tbody>
+</table>
+<p><strong>验收</strong>　结构和状态用程序检查，Feature 边界和交付质量由人评审。每个失败能沿 Trace 找到最早出错的环节。</p>
+<h2>4. 用更多 Case 逐项优化（2026.12.31 完成验证，并上线）</h2>
+<pre><code>新增真实 Case → 定位失败 → 改一项 → 原例 + 回归例 + 新例 → 决定是否启用
+</code></pre>
+<ul>
+<li>漏需求就试需求依据检查或 Spec。错图就改匹配规则。</li>
+<li>重复规划就裁剪子 Agent 的前置步骤。误阻塞就修开发边。无关节点重跑就改变更影响判断。</li>
+<li>合并或集成反复出错时，补对应的检查和回归 Case。</li>
+</ul>
+<p><strong>验收</strong>　目标问题改善，已通过的关键路径继续通过，记录耗时和人工修正的变化。</p>
+<h2>5. 持续进化</h2>
+<ul>
+<li>从重复失败、人工补丁和验收反馈中提议改动，附原始证据与适用场景。
+<ul>
+<li>例如：对不同类型的需求，进行不一样的拆分策略；</li>
+</ul>
+</li>
+<li>候选策略进入离线回归，人工审核后小范围启用。记录版本、效果和回退条件。</li>
+<li>证据充分后，按任务特征选用拆分、设计匹配、派发或续做策略。</li>
+</ul>
+<p><strong>验收</strong>　完成一轮从失败发现到策略提议、验证、启用或回退的闭环。</p>
+<p>关联文档<a href="https://docs.google.com/document/d/1Ha20UIwNquiMSDl559L9DyS5gdHko92922PD9IEFmsE/edit?tab=t.0">从 Workflow 到任务驱动：Main Agent 的 Feature 编排设计</a></p>
+<p>对方案有兴趣可以找 <a href="mailto:liuze@shopee.com">Ze Liu</a> 探讨</p>
+</article></main></div>
+  <script type="module" crossorigin src="/assets/index-Bocl9yFf.js"></script>
+</body>
+</html>

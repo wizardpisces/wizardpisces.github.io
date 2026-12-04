@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <title>从保护模型权重到保护模型能力：OpenAI 为什么开始严防对抗性蒸馏？ | LZ AI NOTE</title>
+  <meta name="description" content="&lt;! 写作锚点 读者收获：区分模型内部推理与 Agent 执行轨迹，理解能力迁移与调试、审计需求之间的取舍。 核心判断：初稿主张，模型能力保护的边界可能从权重与内部推理扩展到 Agent 行为轨迹；文中引用的发布日期、实验数据及日志字段尚待事实核查。 如何推进：从对抗性蒸馏切入，比较答案与推理轨迹的训练价值，再延伸到 Agent 行动数据的迁移、防御与可观…">
+  <meta name="author" content="LZ">
+  <meta name="DC.title" content="从保护模型权重到保护模型能力：OpenAI 为什么开始严防对抗性蒸馏？">
+  <meta name="DC.creator" content="LZ">
+  <meta name="DC.date" content="2026-12-04">
+  <meta name="DC.identifier" content="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%E4%BF%9D%E6%8A%A4%E6%A8%A1%E5%9E%8B%E6%9D%83%E9%87%8D%E5%88%B0%E4%BF%9D%E6%8A%A4%E6%A8%A1%E5%9E%8B%E8%83%BD%E5%8A%9B%EF%BC%9AOpenAI%20%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BC%80%E5%A7%8B%E4%B8%A5%E9%98%B2%E5%AF%B9%E6%8A%97%E6%80%A7%E8%92%B8%E9%A6%8F%EF%BC%9F">
+  <meta name="DC.publisher" content="LZ AI NOTE">
+  <meta name="DC.language" content="zh-CN">
+  <link rel="canonical" href="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%E4%BF%9D%E6%8A%A4%E6%A8%A1%E5%9E%8B%E6%9D%83%E9%87%8D%E5%88%B0%E4%BF%9D%E6%8A%A4%E6%A8%A1%E5%9E%8B%E8%83%BD%E5%8A%9B%EF%BC%9AOpenAI%20%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BC%80%E5%A7%8B%E4%B8%A5%E9%98%B2%E5%AF%B9%E6%8A%97%E6%80%A7%E8%92%B8%E9%A6%8F%EF%BC%9F">
+  <link rel="alternate" type="application/ld+json" href="https://wizardpisces.github.io/ai-index.json" title="LZ AI NOTE 文章索引">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="LZ AI NOTE">
+  <meta property="og:title" content="从保护模型权重到保护模型能力：OpenAI 为什么开始严防对抗性蒸馏？ | LZ AI NOTE">
+  <meta property="og:description" content="&lt;! 写作锚点 读者收获：区分模型内部推理与 Agent 执行轨迹，理解能力迁移与调试、审计需求之间的取舍。 核心判断：初稿主张，模型能力保护的边界可能从权重与内部推理扩展到 Agent 行为轨迹；文中引用的发布日期、实验数据及日志字段尚待事实核查。 如何推进：从对抗性蒸馏切入，比较答案与推理轨迹的训练价值，再延伸到 Agent 行动数据的迁移、防御与可观…">
+  <meta property="og:url" content="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%E4%BF%9D%E6%8A%A4%E6%A8%A1%E5%9E%8B%E6%9D%83%E9%87%8D%E5%88%B0%E4%BF%9D%E6%8A%A4%E6%A8%A1%E5%9E%8B%E8%83%BD%E5%8A%9B%EF%BC%9AOpenAI%20%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BC%80%E5%A7%8B%E4%B8%A5%E9%98%B2%E5%AF%B9%E6%8A%97%E6%80%A7%E8%92%B8%E9%A6%8F%EF%BC%9F">
+  <meta property="og:image" content="https://wizardpisces.github.io/covers/adversarial-distillation-capability-protection.png">
+  <meta name="twitter:image" content="https://wizardpisces.github.io/covers/adversarial-distillation-capability-protection.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"从保护模型权重到保护模型能力：OpenAI 为什么开始严防对抗性蒸馏？","description":"\u003c! 写作锚点 读者收获：区分模型内部推理与 Agent 执行轨迹，理解能力迁移与调试、审计需求之间的取舍。 核心判断：初稿主张，模型能力保护的边界可能从权重与内部推理扩展到 Agent 行为轨迹；文中引用的发布日期、实验数据及日志字段尚待事实核查。 如何推进：从对抗性蒸馏切入，比较答案与推理轨迹的训练价值，再延伸到 Agent 行动数据的迁移、防御与可观…","url":"https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%E4%BF%9D%E6%8A%A4%E6%A8%A1%E5%9E%8B%E6%9D%83%E9%87%8D%E5%88%B0%E4%BF%9D%E6%8A%A4%E6%A8%A1%E5%9E%8B%E8%83%BD%E5%8A%9B%EF%BC%9AOpenAI%20%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BC%80%E5%A7%8B%E4%B8%A5%E9%98%B2%E5%AF%B9%E6%8A%97%E6%80%A7%E8%92%B8%E9%A6%8F%EF%BC%9F","mainEntityOfPage":"https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%E4%BF%9D%E6%8A%A4%E6%A8%A1%E5%9E%8B%E6%9D%83%E9%87%8D%E5%88%B0%E4%BF%9D%E6%8A%A4%E6%A8%A1%E5%9E%8B%E8%83%BD%E5%8A%9B%EF%BC%9AOpenAI%20%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BC%80%E5%A7%8B%E4%B8%A5%E9%98%B2%E5%AF%B9%E6%8A%97%E6%80%A7%E8%92%B8%E9%A6%8F%EF%BC%9F","dateModified":"2026-12-04","image":"https://wizardpisces.github.io/covers/adversarial-distillation-capability-protection.png","inLanguage":"zh-CN","isAccessibleForFree":true,"author":{"@type":"Person","name":"LZ","url":"https://wizardpisces.github.io/blog/Introduction"},"publisher":{"@type":"Organization","name":"LZ AI NOTE","url":"https://wizardpisces.github.io"},"copyrightHolder":{"@type":"Organization","name":"LZ AI NOTE"},"creditText":"引用：从保护模型权重到保护模型能力：OpenAI 为什么开始严防对抗性蒸馏？，LZ AI NOTE，https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%E4%BF%9D%E6%8A%A4%E6%A8%A1%E5%9E%8B%E6%9D%83%E9%87%8D%E5%88%B0%E4%BF%9D%E6%8A%A4%E6%A8%A1%E5%9E%8B%E8%83%BD%E5%8A%9B%EF%BC%9AOpenAI%20%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BC%80%E5%A7%8B%E4%B8%A5%E9%98%B2%E5%AF%B9%E6%8A%97%E6%80%A7%E8%92%B8%E9%A6%8F%EF%BC%9F","about":["公众号已发布"]}</script>
+</head>
+<body>
+  <div id="app"><main><article><p>LZ AI NOTE · AI 公众号与知识站</p><h1>从保护模型权重到保护模型能力：OpenAI 为什么开始严防对抗性蒸馏？</h1><!-- 写作锚点
+读者收获：区分模型内部推理与 Agent 执行轨迹，理解能力迁移与调试、审计需求之间的取舍。
+核心判断：初稿主张，模型能力保护的边界可能从权重与内部推理扩展到 Agent 行为轨迹；文中引用的发布日期、实验数据及日志字段尚待事实核查。
+如何推进：从对抗性蒸馏切入，比较答案与推理轨迹的训练价值，再延伸到 Agent 行动数据的迁移、防御与可观测性。
+-->
+<h1>从保护模型权重到保护模型能力：OpenAI 为什么开始严防对抗性蒸馏？</h1>
+<p>模型权重没泄露，训练数据也没泄露。只要 API 还开着，模型的能力就仍有可能被复制。</p>
+<p>这是对抗性蒸馏带来的难题，也是 OpenAI 在 2026 年 11 月 20 日《Combatting adversarial distillation》一文中试图回应的安全问题。顺着文中的技术细节，还可以继续追问：当 Agent 开始代替模型执行任务，能力保护的边界该画在哪里？</p>
+<p>接下来从模型的推理轨迹说起，再看 Agent 的执行轨迹。</p>
+<h2>一、对抗性蒸馏：不需要模型权重，也能复制模型能力？</h2>
+<p>模型蒸馏（Knowledge Distillation）本身是一种成熟的机器学习技术。</p>
+<p>做法是用一个能力更强的教师模型（Teacher）生成训练数据，再让一个规模更小的学生模型（Student）学习这些数据，获得教师模型的部分能力。</p>
+<p>例如，一个学生模型可以通过大量教师模型的问答数据，学习代码生成、数学推理和复杂问题分析能力，而不需要从头重复教师模型的全部训练过程。</p>
+<p>问题在于，如果有人利用模型 API，大规模、有组织地提取另一个模型的能力，并将其迁移到缺乏相应安全机制的模型中，蒸馏就可能成为一种攻击手段。</p>
+<p>举个例子：</p>
+<p>一个先进模型可以帮助安全研究人员发现软件漏洞，但它对恶意攻击请求具有相应的安全限制。</p>
+<p>攻击者如果通过大量精心设计的问题，收集这个模型在网络安全领域的输出，再训练一个没有相同安全限制的学生模型，就可能获得原模型的部分网络安全能力，却不具备原模型的安全约束。</p>
+<p>这就是 OpenAI 所说的 Adversarial Distillation。</p>
+<p>风险在于：</p>
+<p><strong>模型的能力可以被复制，但模型的安全机制不一定会随着能力一起被复制。</strong></p>
+<h2>二、答案只教“结果”，轨迹才教“方法”</h2>
+<p>这是整篇文章最重要的技术问题。</p>
+<p>我们通常从最终答案判断大模型的能力，但答案并不包含解决问题所需的全部信息。</p>
+<p>假设让一个模型解决复杂的软件工程问题，它可能需要理解需求、分析项目结构、定位错误、选择工具、执行代码、观察反馈，再不断调整方案。</p>
+<p>最终，它可能只给出一句话：「问题已经修复，测试全部通过。」</p>
+<p>只拿这句话训练学生模型，能学到的东西很有限。</p>
+<p>但如果提供完整的中间推理过程，学生模型就可能学会如何拆解任务、如何选择工具、如何根据反馈调整策略。</p>
+<p>因此，需要区分两种训练数据：</p>
+<ul>
+<li><strong>Reasoning Summary：</strong> 面向用户的推理摘要，经过整理和压缩。</li>
+<li><strong>Exact Reasoning Traces：</strong> 模型执行任务时产生的精确内部推理轨迹。</li>
+</ul>
+<p>OpenAI 在文章中专门进行了对照实验。</p>
+<p>研究人员使用相同的预训练学生模型，分别使用包含推理摘要的常规数据，以及额外包含精确推理轨迹的数据进行监督微调，再比较模型能力。</p>
+<p>结果显示，使用完整推理轨迹训练的学生模型，在监督微调后通常表现更好；在进一步强化学习后，其在最高测试推理预算下，在网络安全基准上仍然保持优势。</p>
+<p>这说明：<strong>推理过程不仅是生成答案的中间步骤，也可能是能够被迁移、学习和复用的能力资产。</strong></p>
+<p>这也解释了为什么模型厂商需要重新审视推理信息的开放策略。</p>
+<h2>三、有能力推理，不等于必须展示推理</h2>
+<p>这里容易混淆的是：模型具备推理能力，不代表用户必须看到它的全部推理过程。</p>
+<p>需要区分三个层次：</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reasoning Capability</td>
+<td>模型自身的推理能力</td>
+</tr>
+<tr>
+<td>Reasoning Trace</td>
+<td>模型执行推理时产生的中间过程</td>
+</tr>
+<tr>
+<td>Reasoning Summary</td>
+<td>面向用户展示的推理摘要</td>
+</tr>
+</tbody>
+</table>
+<p>一个模型可以在拥有很强的推理能力同时，只向用户提供答案、关键决策依据和经过整理的解释。</p>
+<p>未来，模型厂商可能会进一步区分三个阶段：</p>
+<ol>
+<li><strong>训练阶段：</strong> 使用丰富的推理轨迹、监督信号和中间状态。</li>
+<li><strong>部署阶段：</strong> 模型继续执行复杂推理，但不一定对外暴露完整轨迹。</li>
+<li><strong>展示阶段：</strong> 向用户提供答案、解释摘要、工具调用和执行结果。</li>
+</ol>
+<p>隐藏推理过程，本身不等于削弱推理能力。</p>
+<p>但如果厂商减少推理预算、缩短上下文或限制执行轮数，则可能真正影响模型的任务表现。</p>
+<h2>四、Agent 的能力，一半在模型里，一半在轨迹里</h2>
+<p>Agent 的能力并不完全存在于模型内部，还体现在它与外部环境持续交互的过程中。</p>
+<p>以 Codex 为例，一个编程 Agent 完成任务时，可能经历：</p>
+<ol>
+<li>读取项目文件，理解代码结构。</li>
+<li>调用终端，运行测试。</li>
+<li>分析错误信息，修改代码。</li>
+<li>再次运行测试，检查最终结果。</li>
+</ol>
+<p>这个过程会产生大量运行时事件，形成 Agent Execution Trace（Agent 执行轨迹）。</p>
+<p>为了分析，可以把这些事件分为四层（为了分析问题而建立的概念模型）：</p>
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>典型内容</th>
+<th>记录什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1：Execution Trace</td>
+<td>thread.started、turn.started</td>
+<td>执行生命周期</td>
+</tr>
+<tr>
+<td>L2：Action Trace</td>
+<td>shell 调用、文件修改</td>
+<td>Agent 做了什么</td>
+</tr>
+<tr>
+<td>L3：Observation Trace</td>
+<td>命令输出、错误信息</td>
+<td>Agent 观察到了什么</td>
+</tr>
+<tr>
+<td>L4：Reasoning Trace</td>
+<td>决策依据、策略调整</td>
+<td>Agent 为什么这么做</td>
+</tr>
+</tbody>
+</table>
+<h3>一个修 Bug 的小例子</h3>
+<p>假设用户让 Agent 修复一个加法函数。：</p>
+<pre><code class="language-text">agent_message：先运行测试，看看哪里出错。
+tool_call：运行 pnpm test
+tool_result：add(2, 3) 测试失败，预期 5，实际 -1。
+
+agent_message：结果像是做了减法，先看一下函数实现。
+tool_call：读取 src/add.js
+tool_result：return left - right;
+
+agent_message：这里把加法写成了减法，改完后重新测试。
+tool_call：将 src/add.js 中的 return left - right; 改为 return left + right;
+tool_result：文件修改成功。
+
+tool_call：运行 pnpm test
+tool_result：1 个测试通过，0 个失败。
+agent_message：加法函数已修复，测试通过。
+</code></pre>
+<p>对应到这段记录：</p>
+<ul>
+<li><code>agent_message</code>：Agent 说了什么。</li>
+<li><code>tool_call</code>：Agent 做了什么。</li>
+<li><code>tool_result</code>：外部环境返回了什么。</li>
+</ul>
+<p><code>agent_message</code> 是 Agent 对外说的话，可能包含进度、解释、分析摘要或最终回答。</p>
+<p>Agent 根据反馈采取了下一步动作。比如测试失败后先读取实现，修改代码后再运行测试。这些动作和反馈，就构成了可用于学习的行为数据。</p>
+<h2>五、不蒸馏“怎么想”，也能蒸馏“怎么做”</h2>
+<p>相比传统的推理轨迹蒸馏，这个方向可能更值得关注。</p>
+<p>假设我们拥有一个优秀的编程 Agent，并持续记录它完成软件工程任务时的执行轨迹。</p>
+<p>每条轨迹包含用户任务、工具调用、调用参数、工具返回结果、代码修改和测试状态。</p>
+<p>即使没有模型完整的内部推理过程，这些信息依然可以用于训练另一个模型。</p>
+<p>学生模型能够从中学习：</p>
+<ul>
+<li>什么情况下应该读取文件；</li>
+<li>什么情况下应该运行测试；</li>
+<li>如何根据错误信息调整策略；</li>
+<li>如何选择合适的工具；</li>
+<li>如何判断任务是否完成；</li>
+<li>失败后如何恢复。</li>
+</ul>
+<p>这种能力迁移可以称为 Agent Policy Distillation 或 Trajectory Distillation。</p>
+<p>它蒸馏的不是简单的语言表达能力，而是 Agent 的行动策略。</p>
+<table>
+<thead>
+<tr>
+<th>蒸馏方向</th>
+<th>学习对象</th>
+<th>主要提升</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reasoning Distillation</td>
+<td>模型如何思考</td>
+<td>复杂问题推理能力</td>
+</tr>
+<tr>
+<td>Agent Trajectory Distillation</td>
+<td>模型如何行动</td>
+<td>工具使用和任务执行能力</td>
+</tr>
+</tbody>
+</table>
+<p>两者还可以结合，让学生模型通过教师模型的执行轨迹学习任务规划，再通过推理摘要学习策略选择。</p>
+<p>这就引出了一个实际问题：如果 OpenAI 未来限制推理信息，会不会影响 Codex 这样的 Agent？</p>
+<p>有两种情况</p>
+<p><strong>第一种：只限制内部推理信息的暴露。</strong></p>
+<p>例如不返回完整内部推理，但继续提供工具调用、参数、执行结果和任务状态。</p>
+<p>这种限制原则上不会直接影响 Agent 的执行能力，主要是让外部观察者更难获得内部推理信息。</p>
+<p><strong>第二种：连整个 Agent 执行轨迹也一起限制。</strong></p>
+<p>例如不提供中间工具调用、工具结果和错误反馈。</p>
+<p>这就会影响 Agent 应用的调试、监控、审计、故障恢复、第三方集成以及训练评估。</p>
+<h2>保护推理有边界，保护行动还没有</h2>
+<p><strong>当 AI 的核心价值从生成答案逐渐转向自主完成任务时，模型厂商需要保护的资产，也正在从模型参数和推理轨迹，扩展到整个 Agent 的行为能力。</strong></p>
+<p>过去，我们讨论如何训练一个更强的模型。</p>
+<p>现在，我们还需要讨论如何防止一个模型通过持续提供服务，把自己的能力完整地教给另一个模型。</p>
+<p>保护 Reasoning Trace 相对容易定义边界，比如 OpenAI 提出的一系列防御措施：</p>
+<ul>
+<li><strong>Adversarial Training：</strong> 通过对抗训练，让模型识别试图提取受保护推理信息的请求。</li>
+<li><strong>Input / Output Classifier：</strong> 在输入和输出环节检测异常请求及潜在的信息泄露，包括工具调用参数。</li>
+<li><strong>API Protection：</strong> 限制受保护推理信息跨会话、跨模型的不当复用。</li>
+<li><strong>Campaign Detection：</strong> 从账号网络和行为模式层面识别大规模协同蒸馏活动。</li>
+</ul>
+<p>那么问题来了，如何在不影响 Agent 应用情况下保护 Agent Capability 不被蒸馏？</p>
+</article></main></div>
+  <script type="module" crossorigin src="/assets/index-Bocl9yFf.js"></script>
+</body>
+</html>

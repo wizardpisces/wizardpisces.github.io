@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>从固定流程到任务驱动：Main Agent 的 Feature 编排设计 | LZ AI NOTE</title>
+  <meta name="description" content="按可验收的 Feature 组织交付，只让真实的开发依赖阻塞执行，让人更早确认结果、让变更只影响相关节点。">
+  <meta name="author" content="LZ">
+  <meta name="DC.title" content="从固定流程到任务驱动：Main Agent 的 Feature 编排设计">
+  <meta name="DC.creator" content="LZ">
+  <meta name="DC.date" content="2026-12-03">
+  <meta name="DC.identifier" content="https://wizardpisces.github.io/blog/_hidden/coding-agent%20%E6%96%B9%E6%A1%88/%E4%BB%8E%E5%9B%BA%E5%AE%9A%E6%B5%81%E7%A8%8B%E5%88%B0%E4%BB%BB%E5%8A%A1%E9%A9%B1%E5%8A%A8%EF%BC%9AMain%20Agent%20%E7%9A%84%20Feature%20%E7%BC%96%E6%8E%92%E8%AE%BE%E8%AE%A1">
+  <meta name="DC.publisher" content="LZ AI NOTE">
+  <meta name="DC.language" content="zh-CN">
+  <link rel="canonical" href="https://wizardpisces.github.io/blog/_hidden/coding-agent%20%E6%96%B9%E6%A1%88/%E4%BB%8E%E5%9B%BA%E5%AE%9A%E6%B5%81%E7%A8%8B%E5%88%B0%E4%BB%BB%E5%8A%A1%E9%A9%B1%E5%8A%A8%EF%BC%9AMain%20Agent%20%E7%9A%84%20Feature%20%E7%BC%96%E6%8E%92%E8%AE%BE%E8%AE%A1">
+  <link rel="alternate" type="application/ld+json" href="https://wizardpisces.github.io/ai-index.json" title="LZ AI NOTE 文章索引">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="LZ AI NOTE">
+  <meta property="og:title" content="从固定流程到任务驱动：Main Agent 的 Feature 编排设计 | LZ AI NOTE">
+  <meta property="og:description" content="按可验收的 Feature 组织交付，只让真实的开发依赖阻塞执行，让人更早确认结果、让变更只影响相关节点。">
+  <meta property="og:url" content="https://wizardpisces.github.io/blog/_hidden/coding-agent%20%E6%96%B9%E6%A1%88/%E4%BB%8E%E5%9B%BA%E5%AE%9A%E6%B5%81%E7%A8%8B%E5%88%B0%E4%BB%BB%E5%8A%A1%E9%A9%B1%E5%8A%A8%EF%BC%9AMain%20Agent%20%E7%9A%84%20Feature%20%E7%BC%96%E6%8E%92%E8%AE%BE%E8%AE%A1">
+  
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"从固定流程到任务驱动：Main Agent 的 Feature 编排设计","description":"按可验收的 Feature 组织交付，只让真实的开发依赖阻塞执行，让人更早确认结果、让变更只影响相关节点。","url":"https://wizardpisces.github.io/blog/_hidden/coding-agent%20%E6%96%B9%E6%A1%88/%E4%BB%8E%E5%9B%BA%E5%AE%9A%E6%B5%81%E7%A8%8B%E5%88%B0%E4%BB%BB%E5%8A%A1%E9%A9%B1%E5%8A%A8%EF%BC%9AMain%20Agent%20%E7%9A%84%20Feature%20%E7%BC%96%E6%8E%92%E8%AE%BE%E8%AE%A1","mainEntityOfPage":"https://wizardpisces.github.io/blog/_hidden/coding-agent%20%E6%96%B9%E6%A1%88/%E4%BB%8E%E5%9B%BA%E5%AE%9A%E6%B5%81%E7%A8%8B%E5%88%B0%E4%BB%BB%E5%8A%A1%E9%A9%B1%E5%8A%A8%EF%BC%9AMain%20Agent%20%E7%9A%84%20Feature%20%E7%BC%96%E6%8E%92%E8%AE%BE%E8%AE%A1","dateModified":"2026-12-03","inLanguage":"zh-CN","isAccessibleForFree":true,"author":{"@type":"Person","name":"LZ","url":"https://wizardpisces.github.io/blog/Introduction"},"publisher":{"@type":"Organization","name":"LZ AI NOTE","url":"https://wizardpisces.github.io"},"copyrightHolder":{"@type":"Organization","name":"LZ AI NOTE"},"creditText":"引用：从固定流程到任务驱动：Main Agent 的 Feature 编排设计，LZ AI NOTE，https://wizardpisces.github.io/blog/_hidden/coding-agent%20%E6%96%B9%E6%A1%88/%E4%BB%8E%E5%9B%BA%E5%AE%9A%E6%B5%81%E7%A8%8B%E5%88%B0%E4%BB%BB%E5%8A%A1%E9%A9%B1%E5%8A%A8%EF%BC%9AMain%20Agent%20%E7%9A%84%20Feature%20%E7%BC%96%E6%8E%92%E8%AE%BE%E8%AE%A1","about":["_hidden","coding-agent 方案"]}</script>
+</head>
+<body>
+  <div id="app"><main><article><p>LZ AI NOTE · AI 公众号与知识站</p><h1>从固定流程到任务驱动：Main Agent 的 Feature 编排设计</h1><h1>从固定流程到任务驱动：Main Agent 的 Feature 编排设计</h1>
+<h2>从单点任务固定阶段阻塞式推进到多点持续交付</h2>
+<p>当前 FE 开发将大需求投入固定阶段链：技术设计、接口准备、任务拆分、页面实现、审核与交付。无实际依赖的工作被强制串行，人工到最后才看到结果；Website、RN 共用的 BFF 变化后，下游又容易从入口重跑。</p>
+<pre><code class="language-text">旧：整单 → 设计 → 接口 → 拆任务 → 页面实现 → 人验收
+                        无关工作也在等；上游一变，下游容易整段重跑；而且错误很容易累积
+
+新：整单 → Plan 拆多 Feature → 人确认 Feature → Drive 推进节点 → 人验收该 Feature
+</code></pre>
+<p>Feature 是一片可独立审阅和验收的用户结果。Main（工程中称 Super Agent）按 Feature 组织交付，不让无关工作互相等待。拆分策略见<a href="./Feature%20%E9%A9%B1%E5%8A%A8%E7%9A%84%20Agent%20%E5%BC%80%E5%8F%91%EF%BC%9A%E5%9E%82%E7%9B%B4%E4%BA%A4%E4%BB%98%E4%B8%8E%E5%B1%80%E9%83%A8%E5%8F%8D%E9%A6%88%E9%97%AD%E7%8E%AF.md">Feature 垂直交付</a>。</p>
+<h2>核心数据结构：一份 Plan，两张图</h2>
+<pre><code class="language-text">Feature 图（整单）：  Feature A ──业务关系──→ Feature B
+                     回答用户或数据如何流转；不限制开发派发
+
+Agent 图（单片）：    节点 X ──必需交付物──→ 节点 Y
+                     回答谁等谁交付什么；只拦实际缺少输入的节点
+</code></pre>
+<pre><code class="language-text">Plan 输入：目标 + PRD + 可选 Figma + 子 Agent 能力目录〔ID、能力描述等等〕
+Plan 输出
+├─ Feature：ID、目标、关联页面、需求依据、验收条件、业务上游
+└─ 每个 Feature 的 Agent 图
+   ├─ 节点：ID、所属 Feature、Agent、节点目标、负责页面
+   └─ 开发边：上游 → 下游，注明下游需要的交付物
+
+Drive：已确认的 Feature 版本 + 当前执行记录 → 派发一个节点 / 完成 / 受阻
+</code></pre>
+<p>Plan 根据提示词和规划 Skill 生成两类关系；宿主校验，界面渲染。输入已满足时，不为凑流程新增上游节点。</p>
+<h2>子 Agent：怎么领、看到什么、交回什么</h2>
+<pre><code class="language-text">Super 按 Agent 类型发布 → 子 Agent 主动领单
+  领单 = 执行 ID + 任务 / Feature / 节点 / 版本
+    ↓ 凭执行身份领取
+  节点上下文
+  ├─ 位置：当前 Feature / 节点 / 确认版本
+  ├─ 范围：节点目标、负责页面、验收条件
+  ├─ 全局：整单 Feature 索引与业务关系
+  └─ 依据：PRD / 设计引用、直接上下游、已交付产物引用
+    ↓ 在自己的仓库执行
+  回执 = 执行 ID + 状态 + 代码提交 + 验证证据 + 交付物引用
+</code></pre>
+<p><strong>确认版定范围，原始来源给依据，实际产物给下游用。</strong> 子 Agent 按需取原件。</p>
+<h2>执行与反馈闭环</h2>
+<pre><code class="language-text">Plan → 人审编排 ┬─ 调整范围或依赖 → 回 Plan ↺
+                └─ 确认 Feature 版本
+                     ↓
+Drive 发布就绪节点 → 子 Agent 执行并回传 → 校验结果与产物
+                                          ├─ 下游就绪 → 回 Drive ↺
+                                          ├─ 受阻或失败 → 记录缺口
+                                          └─ 节点全部完成 → 人验收 Feature
+</code></pre>
+<h3>域内协作：编排与执行通过协议衔接</h3>
+<pre><code class="language-mermaid">flowchart LR
+    S[&quot;Super Agent：按图编排&quot;] &lt;--&gt;|&quot;发布任务 / 消费结果&quot;| P[&quot;任务与交付协议&quot;]
+    P &lt;--&gt;|&quot;主动领单 / 回传交付&quot;| A[&quot;子 Agent：自主执行&quot;]
+</code></pre>
+<p>子 Agent 不互相派活。Super 确认上游产物可用后，只放行依赖它的下游节点；无关节点不必等。</p>
+<pre><code class="language-text">验收反馈 / 输入变化
+  ├─ 改范围或依赖 → 回 Plan 确认新版本
+  └─ 改实现 → 受影响节点从已有提交续做 → 追加执行记录 → 局部复验
+
+人工修正〔改了什么、为什么〕＋ 前后证据
+  → 候选策略 → 人审 → 新任务验证 → 更新 Harness ↺
+</code></pre>
+<p>续做追加的是执行，不是 Feature。经验沉淀见<a href="./material-first/Agent%20%E6%94%B9%E8%BF%9B%E5%B7%A5%E4%BD%9C%E7%A9%BA%E9%97%B4%EF%BC%9A%E4%BB%BB%E5%8A%A1%E4%BF%AE%E8%AE%A2%E4%B8%8E%E7%9F%A5%E8%AF%86%E6%BC%94%E8%BF%9B%E6%9C%BA%E5%88%B6.md">任务修订与知识演进机制</a>。</p>
+<h2>跨域协同：FE 与 BE 各自编排</h2>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph FE[&quot;FE：按用户 Feature 编排&quot;]
+        FS[&quot;FE Super Agent&quot;]
+        FS --&gt; FB[&quot;BFF Agent&quot;]
+        FS --&gt; FW[&quot;Website Agent&quot;]
+        FS --&gt; FR[&quot;RN Agent&quot;]
+    end
+
+    subgraph BE[&quot;BE：按服务域编排&quot;]
+        BS[&quot;BE Super Agent&quot;]
+        BS --&gt; BA[&quot;服务域 A Agent&quot;]
+        BS --&gt; BB[&quot;服务域 B Agent&quot;]
+    end
+
+    FS --&gt;|&quot;交付协议：查询服务能力和所需交付&quot;| BS
+    BS --&gt;|&quot;交付协议：返回就绪状态和产物版本&quot;| FS
+</code></pre>
+<p><strong>两套图、两个调度者。</strong> FE 按用户结果拆 Feature，BE 按服务域组织交付；FE 不指派 BE 子 Agent，也不复制 BE 内部图。BFF 仍由 FE 编排，和真正的 BE 服务域不是同一个节点。</p>
+<pre><code class="language-mermaid">flowchart TD
+    D[&quot;FE Drive 检查 Feature 的候选节点&quot;] --&gt; Q{&quot;节点有 BE 外部依赖？&quot;}
+    Q --&gt;|&quot;没有&quot;| P[&quot;本域前置满足后，发布 FE 节点任务&quot;]
+    Q --&gt;|&quot;有：服务 / 能力 / 所需交付&quot;| C[&quot;向 BE Super Agent 查询&quot;]
+    C --&gt; R{&quot;所需交付已就绪且可读取？&quot;}
+    R --&gt;|&quot;是&quot;| V[&quot;绑定产物版本&quot;]
+    V --&gt; P
+    R --&gt;|&quot;否&quot;| W[&quot;仅相关节点等待，其他节点照常推进&quot;]
+</code></pre>
+<p>外部依赖引用的是<strong>哪项服务能力、需要它交什么</strong>，不是 BE 的任务 ID。需要契约就查契约是否就绪，需要联调环境就查环境是否可用；不等整个 BE 需求完成。BE Super Agent 汇总本域交付状态，FE Drive 据此重新检查本域节点，不由 BE 直接唤起 FE 子 Agent。</p>
+<h2>推进示例：BR NFS E-Issuer PRD</h2>
+<pre><code class="language-text">业务图（检验 feature graph 生成）：登记 ──产生待审资料──→ 审核（审核页不必等登记开发完）
+开发图（检验 Agent 图生成）：登记 BFF ──接口契约──→ 登记 Website
+
+首次交付（检验 任务发布于消费，回传与任务连续性）：BFF 交付契约 v1 → Super 确认可读 → 发布 Website
+         → Website 领到登记页范围、PRD 依据和契约 v1 → 提交 A → 人验收
+变更续做（检验异常）：契约 v2 只影响登记 Website → 从提交 A 续做 → 局部复验
+</code></pre>
+<p>首期用这个需求例子验证全流程</p>
+<h3>核心环节</h3>
+<ul>
+<li>是否基于 prd 衍生 的 spec 进行拆分？用时看</li>
+<li>按照 feature 进行切分（feature 最好能够独立的 review，而不是把原本一起的功能给切割了）</li>
+<li>如果任务已经在推进中了，是否可以改已经规划好的 feature graph？</li>
+<li>如果某个已经完成的 feature 又被修改了，那依赖这个 feature 开发出的任务是否也需要改？</li>
+</ul>
+<h2>落地补充：版本、交付链与 Worker 协议</h2>
+<h3>两份规划数据，执行记录单独追加</h3>
+<pre><code class="language-text">task-state.json             当前全图 revision、每片 featureRevisions、对话和反馈
+  └─ plans/&lt;revision&gt;.json  该版全图：features / pages / nodes / edges
+       └─ 按 featureId + 局部版本查 features/&lt;id&gt;/execution-&lt;revision&gt;.json
+                              派发尝试、基线引用、状态、回执与验证结果
+</code></pre>
+<p>Plan 版本发布后不覆盖。一次人工反馈在状态索引里记录 <code>turn</code>、<code>fromRevision → toRevision</code>、变更的 Feature；未变的片继续引用原局部版本。执行记录引用派发时的 <code>planRevision</code> 和节点，不拷贝地图。这样，页面可以显示最新版，复盘仍能对照反馈、计划差异与当时的交付。</p>
+<p>Feature 的 <code>goal</code> 是摘要，<code>acceptance</code> 是验收要求，<code>evidence.section</code> 指回 PRD 原文小节；<code>quote</code> 可补充该小节对本片的约束。Figma 页面是设计参考，不替代 PRD。发布规划与发起集成时，用各片证据小节的并集核对从 PRD 识别的需求小节；这项结构校验不替代需求评审。</p>
+<h3>业务关系、开发依赖、修正基线</h3>
+<table>
+<thead>
+<tr>
+<th>关系</th>
+<th>表达什么</th>
+<th>何时等待</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>businessUpstreams</code></td>
+<td>Feature 之间的业务数据流</td>
+<td>独立开发不等待；集成按其排序</td>
+</tr>
+<tr>
+<td><code>edges</code></td>
+<td>同一 Feature 内，哪个节点需要哪项具名交付物</td>
+<td>下游派发前等待约定产物</td>
+</tr>
+<tr>
+<td><code>previousFeatureId</code></td>
+<td>Patch 的直接前驱</td>
+<td>已确认的 Patch 等前驱成功后自动派发</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-text">执行顺序：原 Feature A → Patch 1 → Patch 2
+前驱引用：              Patch 1 → A；Patch 2 → Patch 1
+</code></pre>
+<p>上图表示同一条交付链：Patch 2 以 Patch 1 为直接前驱，不以数组顺序推断，也不回指 A。未开始的 Feature 可以原位修订；已批准的不覆盖，后续需求变更只追加到链尾。失败重试仍是同一 Feature 的新执行尝试，不是新 Patch。Worker 从链上最近一次该 Agent 的成功交付取得分支和提交，Patch 回执带 <code>commit</code> 和实现所用的 <code>baseCommit</code>。</p>
+<h3>一次交付如何过协议</h3>
+<table>
+<thead>
+<tr>
+<th>动作</th>
+<th>传什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Main 发布</td>
+<td>人工确认 Feature 和当前规划版本；Drive 从两份规划数据和执行状态找就绪节点，按 Agent 类型发布。</td>
+</tr>
+<tr>
+<td>Worker 领取</td>
+<td><code>POST /job/consume</code>，主题密钥 + <code>{&quot;topic&quot;:&quot;bff&quot;}</code>；返回 <code>{ job: { input: { taskId, executionId }, authorization } }</code>，无任务则 <code>job: null</code>。</td>
+</tr>
+<tr>
+<td>Worker 读取</td>
+<td>用本次 <code>authorization</code> 调 <code>GET /executions/:executionId/context</code>。返回全图索引、当前位置、Feature 验收条件、本节点目标和直接依赖；用 <code>GET /executions/:executionId/resources/:resourceId</code> 按需读 <code>subagent.md</code>、回执 Schema、PRD 原文和交付物。</td>
+</tr>
+<tr>
+<td>Worker 回传</td>
+<td><code>POST /job_result/produce</code>，携同一执行授权及 <code>{ executionId, agentId, status, result, branch?, commit?, baseCommit?, artifacts? }</code>。成功必须提交真实分支名，开发边上的具名交付物必须齐全。</td>
+</tr>
+</tbody>
+</table>
+<p>接口均在 <code>/api/super-agent</code> 下。<code>taskId</code> 定位整单，<code>executionId</code> 定位某个节点的一次尝试，不能用整单 ID 接收或覆盖回执。Worker 不挂载 Main 的工作区，也不直接写文件；宿主将回执和校验后的状态写入执行记录。有完成回执不等于人工验收通过。当前发布与授权在单实例内存中，文件保留执行事实，不充当持久队列。</p>
+<p>所有当前片交付成功后，由人发起合并。集成 Worker 订阅 <code>merge</code>，复用领单、读取、回传协议，按业务 DAG 与 Patch 链的合并层次读取各片交付。它在候选分支合并并回传 <code>merge-receipt.json</code>；宿主检查 Feature / 版本、顺序及同仓提交衔接，写入 <code>integration-&lt;revision&gt;.json</code>。合并完成后再做组合验收；集成 Worker 不自行改变业务要求。</p>
+</article></main></div>
+  <script type="module" crossorigin src="/assets/index-Bocl9yFf.js"></script>
+</body>
+</html>

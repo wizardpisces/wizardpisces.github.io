@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <title>从网页排名到代码理解：PageRank 如何帮 AI 找到重要代码 | LZ AI NOTE</title>
+  <meta name="description" content="&lt;! 写作锚点 读者收获：知道 PageRank 在解决什么排序问题，能用四个页面解释其分数传播原理，并分清关系重要性与内容正确性、任务相关性。 核心判断：PageRank 将“谁推荐了谁”变成分数传播规则，用迭代求出稳定分布；链接数量相同，来源不同，所得分数也可能不同。 如何推进：开场交代定义和网页排序问题，并带出代码上下文选择的悬念；以四页面图推导分数…">
+  <meta name="author" content="LZ">
+  <meta name="DC.title" content="从网页排名到代码理解：PageRank 如何帮 AI 找到重要代码">
+  <meta name="DC.creator" content="LZ">
+  <meta name="DC.date" content="2026-12-04">
+  <meta name="DC.identifier" content="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%E7%BD%91%E9%A1%B5%E6%8E%92%E5%90%8D%E5%88%B0%E4%BB%A3%E7%A0%81%E7%90%86%E8%A7%A3%EF%BC%9APageRank%20%E5%A6%82%E4%BD%95%E5%B8%AE%20AI%20%E6%89%BE%E5%88%B0%E9%87%8D%E8%A6%81%E4%BB%A3%E7%A0%81">
+  <meta name="DC.publisher" content="LZ AI NOTE">
+  <meta name="DC.language" content="zh-CN">
+  <link rel="canonical" href="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%E7%BD%91%E9%A1%B5%E6%8E%92%E5%90%8D%E5%88%B0%E4%BB%A3%E7%A0%81%E7%90%86%E8%A7%A3%EF%BC%9APageRank%20%E5%A6%82%E4%BD%95%E5%B8%AE%20AI%20%E6%89%BE%E5%88%B0%E9%87%8D%E8%A6%81%E4%BB%A3%E7%A0%81">
+  <link rel="alternate" type="application/ld+json" href="https://wizardpisces.github.io/ai-index.json" title="LZ AI NOTE 文章索引">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="LZ AI NOTE">
+  <meta property="og:title" content="从网页排名到代码理解：PageRank 如何帮 AI 找到重要代码 | LZ AI NOTE">
+  <meta property="og:description" content="&lt;! 写作锚点 读者收获：知道 PageRank 在解决什么排序问题，能用四个页面解释其分数传播原理，并分清关系重要性与内容正确性、任务相关性。 核心判断：PageRank 将“谁推荐了谁”变成分数传播规则，用迭代求出稳定分布；链接数量相同，来源不同，所得分数也可能不同。 如何推进：开场交代定义和网页排序问题，并带出代码上下文选择的悬念；以四页面图推导分数…">
+  <meta property="og:url" content="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%E7%BD%91%E9%A1%B5%E6%8E%92%E5%90%8D%E5%88%B0%E4%BB%A3%E7%A0%81%E7%90%86%E8%A7%A3%EF%BC%9APageRank%20%E5%A6%82%E4%BD%95%E5%B8%AE%20AI%20%E6%89%BE%E5%88%B0%E9%87%8D%E8%A6%81%E4%BB%A3%E7%A0%81">
+  <meta property="og:image" content="https://wizardpisces.github.io/covers/pagerank-code-importance.png">
+  <meta name="twitter:image" content="https://wizardpisces.github.io/covers/pagerank-code-importance.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"从网页排名到代码理解：PageRank 如何帮 AI 找到重要代码","description":"\u003c! 写作锚点 读者收获：知道 PageRank 在解决什么排序问题，能用四个页面解释其分数传播原理，并分清关系重要性与内容正确性、任务相关性。 核心判断：PageRank 将“谁推荐了谁”变成分数传播规则，用迭代求出稳定分布；链接数量相同，来源不同，所得分数也可能不同。 如何推进：开场交代定义和网页排序问题，并带出代码上下文选择的悬念；以四页面图推导分数…","url":"https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%E7%BD%91%E9%A1%B5%E6%8E%92%E5%90%8D%E5%88%B0%E4%BB%A3%E7%A0%81%E7%90%86%E8%A7%A3%EF%BC%9APageRank%20%E5%A6%82%E4%BD%95%E5%B8%AE%20AI%20%E6%89%BE%E5%88%B0%E9%87%8D%E8%A6%81%E4%BB%A3%E7%A0%81","mainEntityOfPage":"https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%E7%BD%91%E9%A1%B5%E6%8E%92%E5%90%8D%E5%88%B0%E4%BB%A3%E7%A0%81%E7%90%86%E8%A7%A3%EF%BC%9APageRank%20%E5%A6%82%E4%BD%95%E5%B8%AE%20AI%20%E6%89%BE%E5%88%B0%E9%87%8D%E8%A6%81%E4%BB%A3%E7%A0%81","dateModified":"2026-12-04","image":"https://wizardpisces.github.io/covers/pagerank-code-importance.png","inLanguage":"zh-CN","isAccessibleForFree":true,"author":{"@type":"Person","name":"LZ","url":"https://wizardpisces.github.io/blog/Introduction"},"publisher":{"@type":"Organization","name":"LZ AI NOTE","url":"https://wizardpisces.github.io"},"copyrightHolder":{"@type":"Organization","name":"LZ AI NOTE"},"creditText":"引用：从网页排名到代码理解：PageRank 如何帮 AI 找到重要代码，LZ AI NOTE，https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%E7%BD%91%E9%A1%B5%E6%8E%92%E5%90%8D%E5%88%B0%E4%BB%A3%E7%A0%81%E7%90%86%E8%A7%A3%EF%BC%9APageRank%20%E5%A6%82%E4%BD%95%E5%B8%AE%20AI%20%E6%89%BE%E5%88%B0%E9%87%8D%E8%A6%81%E4%BB%A3%E7%A0%81","about":["公众号已发布"]}</script>
+</head>
+<body>
+  <div id="app"><main><article><p>LZ AI NOTE · AI 公众号与知识站</p><h1>从网页排名到代码理解：PageRank 如何帮 AI 找到重要代码</h1><!-- 写作锚点
+读者收获：知道 PageRank 在解决什么排序问题，能用四个页面解释其分数传播原理，并分清关系重要性与内容正确性、任务相关性。
+核心判断：PageRank 将“谁推荐了谁”变成分数传播规则，用迭代求出稳定分布；链接数量相同，来源不同，所得分数也可能不同。
+如何推进：开场交代定义和网页排序问题，并带出代码上下文选择的悬念；以四页面图推导分数分摊、迭代与随机跳转，说明局限后，用四文件退款例子回应悬念并对应 Aider。
+-->
+<h1>从网页排名到代码理解：PageRank 如何帮 AI 找到重要代码</h1>
+<p>PageRank 是一种<strong>根据链接关系，给节点计算重要性分数的排序算法</strong>，最初用于网页排序。</p>
+<p>搜索一个问题，会找到很多包含关键词的页面，但找到候选之后，还得决定先看谁。PageRank 借助网页之间的链接，为排序补充一种依据。</p>
+<p>如果把链接暂时当成推荐，最直接的办法就是数票。但同样收到一票，分量就应该相同吗？</p>
+<p>AI 编程工具 Aider 也借助它选择代码上下文。仓库放不进上下文时，<strong>一个只被引用一次的文件，为什么可能比被引用两次的文件更值得先给模型看？</strong></p>
+<h2>一、只数推荐票，漏掉了什么？</h2>
+<p>假设只有四个页面，箭头表示“这个页面链接到了谁”。暂时把链接理解为推荐：</p>
+<pre><code class="language-text">A → B、C
+B → C
+C → D
+D → C
+</code></pre>
+<p>数一下入链：</p>
+<pre><code class="language-text">A：0 票
+B：1 票，来自 A
+C：3 票，来自 A、B、D
+D：1 票，来自 C
+</code></pre>
+<p>C 排第一，B 和 D 并列。</p>
+<p>但 D 收到的是 C 的推荐。C 又被其他三个页面链接。相比只收到 A 推荐的 B，D 的分量是否应该不同？</p>
+<h2>二、让每个页面分配自己的分数</h2>
+<p>可以约定：一个页面有多少分，就把多少分分给它链接的页面。如果链接了多个页面，就平均分。</p>
+<p>这样不会因为某个页面多贴一百条链接，就凭空制造一百分。</p>
+<p>问题是，C 的分数依赖 D，D 的分数又依赖 C，先算谁？</p>
+<p>先不猜谁重要。总共给 100 分，每个页面从 25 分开始，用上一轮的分数统一计算下一轮：</p>
+<pre><code class="language-text">A 有 25 分
+    → 给 B 12.5 分
+    → 给 C 12.5 分
+
+B 有 25 分 → 全给 C
+C 有 25 分 → 全给 D
+D 有 25 分 → 全给 C
+</code></pre>
+<p>第一轮结束：</p>
+<pre><code class="language-text">A = 0
+B = 12.5
+C = 12.5 + 25 + 25 = 62.5
+D = 25
+</code></pre>
+<p>每一轮都重新分配这 100 分，不把新分数累加到旧分数上。</p>
+<p>第一轮只是起点。C 现在有 62.5 分，下一轮给 D 的分数自然也会变化。</p>
+<h2>三、只沿链接传分，会卡在哪里？</h2>
+<p>继续按同一规则计算：</p>
+<table>
+<thead>
+<tr>
+<th>轮次</th>
+<th>A</th>
+<th>B</th>
+<th>C</th>
+<th>D</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初始</td>
+<td>25</td>
+<td>25</td>
+<td>25</td>
+<td>25</td>
+</tr>
+<tr>
+<td>第一轮</td>
+<td>0</td>
+<td>12.5</td>
+<td>62.5</td>
+<td>25</td>
+</tr>
+<tr>
+<td>第二轮</td>
+<td>0</td>
+<td>0</td>
+<td>37.5</td>
+<td>62.5</td>
+</tr>
+<tr>
+<td>第三轮</td>
+<td>0</td>
+<td>0</td>
+<td>62.5</td>
+<td>37.5</td>
+</tr>
+</tbody>
+</table>
+<p>到第二轮以后，分数全进了 C、D。它们只链接彼此，分数就在两者之间来回交换，无法稳定。</p>
+<p>换成浏览网页的人也一样：只要始终沿链接点击，走进 C、D 以后就出不来了。</p>
+<p>所以，单靠沿链接传递分数还不够。</p>
+<h2>四、加入随机跳转，让分数逐渐稳定</h2>
+<p>给这个浏览过程加一条规则：</p>
+<ul>
+<li>80% 的概率沿当前页面的链接继续走。</li>
+<li>20% 的概率不看链接，随机打开四个页面中的一个。</li>
+</ul>
+<p>这里选 80% 是为了方便计算，不是必须使用的参数。</p>
+<p>对应到分数，每轮将总分的 20% 平均分给四个页面，每页先得到 5 分；剩下的部分再沿链接分配：</p>
+<pre><code class="language-text">某页面的新分数
+    = 5 + 0.8 × 沿入链收到的分数
+</code></pre>
+<p>仍从每页 25 分开始，B 第一轮得到：</p>
+<pre><code class="language-text">B = 5 + 0.8 × A 分给它的 12.5
+  = 15
+</code></pre>
+<p>继续计算，同一张图变成：</p>
+<table>
+<thead>
+<tr>
+<th>轮次</th>
+<th>A</th>
+<th>B</th>
+<th>C</th>
+<th>D</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初始</td>
+<td>25</td>
+<td>25</td>
+<td>25</td>
+<td>25</td>
+</tr>
+<tr>
+<td>第一轮</td>
+<td>5</td>
+<td>15</td>
+<td>55</td>
+<td>25</td>
+</tr>
+<tr>
+<td>第二轮</td>
+<td>5</td>
+<td>7</td>
+<td>39</td>
+<td>49</td>
+</tr>
+<tr>
+<td>第三轮</td>
+<td>5</td>
+<td>7</td>
+<td>51.8</td>
+<td>36.2</td>
+</tr>
+<tr>
+<td>稳定后，约</td>
+<td>5</td>
+<td>7</td>
+<td>46.11</td>
+<td>41.89</td>
+</tr>
+</tbody>
+</table>
+<p>C、D 的高低仍会摆动，但幅度逐渐减小。随机跳转让人能离开那个小圈子，也让没有入链的 A 仍有被访问的机会。</p>
+<p>如果某页面没有出链，原本要沿链接分配的那部分分数，也可以均匀分给所有页面，避免分数丢失。</p>
+<p><strong>PageRank</strong> 就这样反复更新分数，直到前后两轮足够接近。归一化后的分数，可以理解为随机浏览者长期出现在各页面的概率。</p>
+<p>再看 B 和 D：同样只有一条入链，最后却是 7 分与约 41.89 分。区别来自推荐者的分数，以及推荐者把分数分给了多少对象。</p>
+<h2>五、它的局限是什么？</h2>
+<p>如果链接是广告、批评，或者被人刻意制造的相互推荐，分数依然会受到影响。</p>
+<p>链接本身只是提供一种引用信号，或者热点信号，并不是真正的事实证明。</p>
+<p>全局重要不等于对当前问题有用：一个到处被引用的通用页面，未必能回答某个冷门问题。（涉及到后面要讲的 PPR，一种围绕问题积分的 PageRank）</p>
+<p>成本消耗：建立和维护图、迭代时反复沿边分配分数，图发生变化后的排名更新，这些都需要计算甚至实时计算（设定误差阈值和迭代上限可以缓解）。</p>
+<h2>六、它怎样用在 AI 应用中？</h2>
+<p>假设你让 AI 排查：</p>
+<blockquote>
+<p>退款金额为什么有时多了一分钱？</p>
+</blockquote>
+<p>模型已经看到了 <code>refund.py</code>，但完整项目放不进上下文。先把项目缩小到四个文件，箭头表示函数调用：</p>
+<pre><code class="language-text">order.py 的 create_order()
+    → money.py 的 round_amount()
+
+refund.py 的 create_refund()
+    → money.py 的 round_amount()
+
+money.py 的 round_amount()
+    → precision.py 的 quantize_amount()
+
+precision.py：这里没有继续向外的引用
+</code></pre>
+<p>把文件当成节点，调用当成链接。先只用前文 80% 沿链接、20% 随机跳转的规则，不加任务偏置，无出链的分数也按前文约定均匀分配。算出的稳定分数约为：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>收到几条引用</th>
+<th>分数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="http://order.py">order.py</a></td>
+<td>0</td>
+<td>13.02</td>
+</tr>
+<tr>
+<td><a href="http://refund.py">refund.py</a></td>
+<td>0</td>
+<td>13.02</td>
+</tr>
+<tr>
+<td><a href="http://money.py">money.py</a></td>
+<td>2</td>
+<td>33.85</td>
+</tr>
+<tr>
+<td><a href="http://precision.py">precision.py</a></td>
+<td>1</td>
+<td>40.10</td>
+</tr>
+</tbody>
+</table>
+<p><code>precision.py</code> 只被引用一次，却排在前面：订单与退款的分数先汇集到 <code>money.py</code>，再由它传过来。</p>
+<p>假设代码地图的预算只够再补两处定义，按这份简化排名，可以先提供：</p>
+<pre><code class="language-text">money.py:
+    def round_amount(value): ...
+
+precision.py:
+    def quantize_amount(value, digits=2): ...
+</code></pre>
+<p>模型现在知道，退款入口之外还有金额处理和精度处理这两处定义，可以继续读取它们的实现。这份地图按优先级提供线索，帮助 Agent 决定下一步看哪里。</p>
+<p>Aider 的 repo map 用这类关系排序来选择上下文：提取符号的定义和引用，计算 PageRank，再组织成受 token 预算限制的代码地图。实际实现还会结合引用权重和当前聊天中的文件，将文件分数分配给具体符号。</p>
+<p>个人认为 PageRank 对 AI 最重要的启发是：**从单点评价转向关系网络评价，从局部相似度转向全局结构重要性。**今天的大语言模型擅长理解文本、语义和上下文，但面对大规模知识网络时，仍然需要图算法帮助它组织和发现关系。而 PageRank 正好提供了这样一种能力。</p>
+<pre><code class="language-python"># PageRank 的简单实现，还是挺有意思，通过用迭代替代直接求逆矩阵，使得也能达到基本的稳态，将时间复杂度从 N 的三次方换到平方
+import numpy as np
+
+def pagerank(graph, d=0.85, max_iter=100, tol=1e-8):
+    &quot;&quot;&quot;
+    graph:
+        dict，key 是节点，value 是出链节点列表
+    &quot;&quot;&quot;
+    nodes = list(graph.keys())
+    n = len(nodes)
+
+    index = {node: i for i, node in enumerate(nodes)}
+
+    # 转移矩阵：行代表来源节点，列代表目标节点
+    M = np.zeros((n, n))
+
+    for node, links in graph.items():
+        i = index[node]
+
+        if links:
+            for target in links:
+                M[i, index[target]] += 1 / len(links)
+        else:
+            # 没有出链的节点，将权重分配给所有节点
+            M[i, :] = 1 / n
+
+    # 初始概率分布
+    pr = np.ones(n) / n
+
+    for _ in range(max_iter):
+        new_pr = (
+            (1 - d) / n
+            + d * M.T.dot(pr)
+        )
+
+        if np.linalg.norm(new_pr - pr, 1) &lt; tol:
+            pr = new_pr
+            break
+
+        pr = new_pr
+
+    return {
+        node: float(pr[index[node]])
+        for node in nodes
+    }
+
+
+graph = {
+    &quot;A&quot;: [&quot;B&quot;, &quot;C&quot;],
+    &quot;B&quot;: [&quot;C&quot;],
+    &quot;C&quot;: [&quot;A&quot;],
+    &quot;D&quot;: [&quot;C&quot;]
+}
+
+scores = pagerank(graph)
+
+for node, score in sorted(
+    scores.items(),
+    key=lambda x: x[1],
+    reverse=True
+):
+    print(node, round(score, 4))
+
+</code></pre>
+<h2>参考资料</h2>
+<ol>
+<li>Brin、Page，The Anatomy of a Large-Scale Hypertextual Web Search Engine，1998，§2.1：<a href="https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf">https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf</a></li>
+<li>NetworkX，pagerank：<a href="https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.link_analysis.pagerank_alg.pagerank.html">https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.link_analysis.pagerank_alg.pagerank.html</a></li>
+<li>Aider，Building a better repository map with tree sitter：<a href="https://aider.chat/2023/10/22/repomap.html">https://aider.chat/2023/10/22/repomap.html</a></li>
+<li>Aider，Repository map：<a href="https://aider.chat/docs/repomap.html">https://aider.chat/docs/repomap.html</a></li>
+<li>Aider，repo map 源码，<code>get_ranked_tags</code> 中的图构建与 PageRank 调用：<a href="https://github.com/Aider-AI/aider/blob/main/aider/repomap.py">https://github.com/Aider-AI/aider/blob/main/aider/repomap.py</a></li>
+</ol>
+<p><em>LZ AI Note｜记录现象，追问本质。复杂的事情，简单说。</em></p>
+</article></main></div>
+  <script type="module" crossorigin src="/assets/index-Bocl9yFf.js"></script>
+</body>
+</html>

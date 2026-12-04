@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <title>资源再抽象：Git 如何把文件变成可追溯的版本 | LZ AI NOTE</title>
+  <meta name="description" content="&lt;! 写作锚点 读者收获：能沿着 OID 和对象引用解释 Git 怎样保存、推送并恢复一个已经删除的文件。 核心判断：资源再抽象用已有的底层能力，定义上层可以操作的对象和规则。 如何推进：用同一个 hello.txt 跑完从初始化到推送和克隆的实验，再把 Git 的做法放到 runtime 和 Agent 的例子里看。 资源再抽象：Git 如何把文件变成可…">
+  <meta name="author" content="LZ">
+  <meta name="DC.title" content="资源再抽象：Git 如何把文件变成可追溯的版本">
+  <meta name="DC.creator" content="LZ">
+  <meta name="DC.date" content="2026-12-04">
+  <meta name="DC.identifier" content="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%20Git%20Init%20%E5%88%B0%20Push%EF%BC%9AGit%20%E5%88%B0%E5%BA%95%E5%AD%98%E4%BA%86%E4%BB%80%E4%B9%88%EF%BC%9F">
+  <meta name="DC.publisher" content="LZ AI NOTE">
+  <meta name="DC.language" content="zh-CN">
+  <link rel="canonical" href="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%20Git%20Init%20%E5%88%B0%20Push%EF%BC%9AGit%20%E5%88%B0%E5%BA%95%E5%AD%98%E4%BA%86%E4%BB%80%E4%B9%88%EF%BC%9F">
+  <link rel="alternate" type="application/ld+json" href="https://wizardpisces.github.io/ai-index.json" title="LZ AI NOTE 文章索引">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="LZ AI NOTE">
+  <meta property="og:title" content="资源再抽象：Git 如何把文件变成可追溯的版本 | LZ AI NOTE">
+  <meta property="og:description" content="&lt;! 写作锚点 读者收获：能沿着 OID 和对象引用解释 Git 怎样保存、推送并恢复一个已经删除的文件。 核心判断：资源再抽象用已有的底层能力，定义上层可以操作的对象和规则。 如何推进：用同一个 hello.txt 跑完从初始化到推送和克隆的实验，再把 Git 的做法放到 runtime 和 Agent 的例子里看。 资源再抽象：Git 如何把文件变成可…">
+  <meta property="og:url" content="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%20Git%20Init%20%E5%88%B0%20Push%EF%BC%9AGit%20%E5%88%B0%E5%BA%95%E5%AD%98%E4%BA%86%E4%BB%80%E4%B9%88%EF%BC%9F">
+  <meta property="og:image" content="https://wizardpisces.github.io/covers/git-objects-traceable-versions.png">
+  <meta name="twitter:image" content="https://wizardpisces.github.io/covers/git-objects-traceable-versions.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"资源再抽象：Git 如何把文件变成可追溯的版本","description":"\u003c! 写作锚点 读者收获：能沿着 OID 和对象引用解释 Git 怎样保存、推送并恢复一个已经删除的文件。 核心判断：资源再抽象用已有的底层能力，定义上层可以操作的对象和规则。 如何推进：用同一个 hello.txt 跑完从初始化到推送和克隆的实验，再把 Git 的做法放到 runtime 和 Agent 的例子里看。 资源再抽象：Git 如何把文件变成可…","url":"https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%20Git%20Init%20%E5%88%B0%20Push%EF%BC%9AGit%20%E5%88%B0%E5%BA%95%E5%AD%98%E4%BA%86%E4%BB%80%E4%B9%88%EF%BC%9F","mainEntityOfPage":"https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%20Git%20Init%20%E5%88%B0%20Push%EF%BC%9AGit%20%E5%88%B0%E5%BA%95%E5%AD%98%E4%BA%86%E4%BB%80%E4%B9%88%EF%BC%9F","dateModified":"2026-12-04","image":"https://wizardpisces.github.io/covers/git-objects-traceable-versions.png","inLanguage":"zh-CN","isAccessibleForFree":true,"author":{"@type":"Person","name":"LZ","url":"https://wizardpisces.github.io/blog/Introduction"},"publisher":{"@type":"Organization","name":"LZ AI NOTE","url":"https://wizardpisces.github.io"},"copyrightHolder":{"@type":"Organization","name":"LZ AI NOTE"},"creditText":"引用：资源再抽象：Git 如何把文件变成可追溯的版本，LZ AI NOTE，https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%20Git%20Init%20%E5%88%B0%20Push%EF%BC%9AGit%20%E5%88%B0%E5%BA%95%E5%AD%98%E4%BA%86%E4%BB%80%E4%B9%88%EF%BC%9F","about":["公众号已发布"]}</script>
+</head>
+<body>
+  <div id="app"><main><article><p>LZ AI NOTE · AI 公众号与知识站</p><h1>资源再抽象：Git 如何把文件变成可追溯的版本</h1><!-- 写作锚点
+读者收获：能沿着 OID 和对象引用解释 Git 怎样保存、推送并恢复一个已经删除的文件。
+核心判断：资源再抽象用已有的底层能力，定义上层可以操作的对象和规则。
+如何推进：用同一个 hello.txt 跑完从初始化到推送和克隆的实验，再把 Git 的做法放到 runtime 和 Agent 的例子里看。
+-->
+<h1>资源再抽象：Git 如何把文件变成可追溯的版本</h1>
+<p>文件系统只会读写字节，是 Git 在它上面定义了 Blob、Tree、Commit 和引用，才让一个文件变成可检出、可推送、可恢复的版本。这篇用一个 hello.txt 跑完 git init 到 git clone，让你看清删掉的文件为什么还能找回，理解这套“底层能力 + 上层对象”的资源再抽象能力。</p>
+<h2>一、Git 的核心对象模型</h2>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Blob</td>
+<td>存储文件内容</td>
+</tr>
+<tr>
+<td>Tree</td>
+<td>存储目录结构、文件名、权限和对象引用</td>
+</tr>
+<tr>
+<td>Commit</td>
+<td>存储一次提交的信息，并指向一个 Tree</td>
+</tr>
+<tr>
+<td>Tag</td>
+<td>存储标签信息，可以指向其他 Git 对象</td>
+</tr>
+</tbody>
+</table>
+<p>这个例子主要用到 Blob、Tree 和 Commit。Commit 用对象 ID（OID，Object Identifier）引用 Tree，Tree 再用 OID 引用 Blob 或子 Tree。</p>
+<p>计算 OID 时，对象按下面的格式组织。</p>
+<pre><code class="language-text">&lt;type&gt; &lt;size&gt;\0&lt;content&gt;
+</code></pre>
+<p>Git 对对象头和内容一起计算哈希。以接下来要存的 Blob 为例，<code>12</code> 是内容的字节数，包含末尾的换行。</p>
+<pre><code class="language-text">blob 12\0hello world\n
+</code></pre>
+<p>算出的哈希就是 OID。在传统 SHA-1 仓库中，它是 40 位十六进制字符串。</p>
+<p>单独存放的对象叫 Loose Object。Git 用 zlib 压缩后，按 OID 分成两段来定路径。</p>
+<pre><code class="language-text">.git/objects/&lt;前两位&gt;/&lt;剩余OID&gt;
+</code></pre>
+<p>用对象数据算出的 ID 来找对象，这叫内容寻址。</p>
+<h2>二、从 git init 开始</h2>
+<pre><code class="language-bash">mkdir git-demo
+cd git-demo
+git init -b main # 创建 .git，初始分支名为 main，对象库还是空的
+ls .git # 查看仓库目录
+</code></pre>
+<ul>
+<li><code>objects</code> 用于存储 Git 对象。</li>
+<li><code>refs</code> 用于存储分支、标签等引用。</li>
+<li><code>HEAD</code> 表示当前检出的分支或 Commit。</li>
+<li><code>config</code> 保存仓库配置。</li>
+</ul>
+<h2>三、第一次 git add：创建 Blob</h2>
+<pre><code class="language-bash">printf 'hello world\n' &gt; hello.txt # 创建文件，末尾带换行
+git add hello.txt # 计算 OID、写入 Blob，并更新暂存区
+</code></pre>
+<p>这次写入的 Blob 记作 B1。</p>
+<pre><code class="language-text">B1 = Blob(&quot;hello world\n&quot;)
+</code></pre>
+<pre><code class="language-bash">git hash-object hello.txt # 查看 Blob 的 OID
+git cat-file -p :hello.txt # 按暂存区记录读取 Blob，输出 hello world
+</code></pre>
+<p><strong>Blob 只存文件内容。</strong> <code>git add</code> 还会更新 Index（暂存区），把路径、模式和 Blob 的 OID 记下来，供下一次提交使用。</p>
+<pre><code class="language-text">工作区：
+hello.txt
+
+Index：
+hello.txt → B1
+
+Git Objects：
+B1
+</code></pre>
+<p>这时对象库里只有 B1，Tree 和 Commit 要等提交时才写入。</p>
+<h2>四、第一次 git commit：创建 Tree 和 Commit</h2>
+<pre><code class="language-bash">git commit -m &quot;first commit&quot;
+</code></pre>
+<p>Git 先把 Index 里的记录写成 Tree，记作 T1。里面有这样一条。</p>
+<pre><code class="language-text">100644 hello.txt\0&lt;B1&gt;
+</code></pre>
+<p>这条记录把文件名 <code>hello.txt</code>、模式 <code>100644</code> 和内容 B1 连在一起。接着 Git 写出 Commit C1。</p>
+<pre><code class="language-text">tree &lt;T1&gt;
+author ...
+committer ...
+
+first commit
+</code></pre>
+<p>第一次提交没有父提交（parent）。C1 写好后，<code>main</code> 就指向它。</p>
+<pre><code class="language-text">main → C1
+        └── T1
+             └── hello.txt → B1
+</code></pre>
+<p>从 C1 找到根 Tree，再按条目往下读，遇到文件就取 Blob，遇到子目录就继续读它的 Tree。这样就能还原这次提交的快照。</p>
+<h2>五、复制文件：相同内容只需要一个 Blob</h2>
+<pre><code class="language-bash">cp hello.txt hello-copy.txt
+git add hello-copy.txt
+git commit -m &quot;add copy&quot;
+</code></pre>
+<p>副本的字节和原文件一样，算出的是同一个 Blob OID。于是 T2 多了一个文件名，两个条目共用 B1。这就是 Git 的内容去重。</p>
+<pre><code class="language-text">C2
+ ├── tree → T2
+ │    ├── hello.txt      → B1
+ │    └── hello-copy.txt → B1
+ └── parent → C1
+</code></pre>
+<h2>六、修改文件：创建新的 Blob，但保留旧版本</h2>
+<pre><code class="language-bash">printf 'hello git\n' &gt; hello.txt
+git add hello.txt
+git commit -m &quot;modify hello&quot;
+</code></pre>
+<p>Git 对象是不可变的。新内容算出新的 OID，写成 B2。</p>
+<pre><code class="language-text">B2 = Blob(&quot;hello git\n&quot;)
+</code></pre>
+<p>到 C3，原文件用 B2，副本还是 B1。</p>
+<pre><code class="language-text">C3
+ ├── tree → T3
+ │    ├── hello.txt      → B2
+ │    └── hello-copy.txt → B1
+ │
+ └── parent → C2
+</code></pre>
+<h2>七、删除文件：对象不会立即消失</h2>
+<pre><code class="language-bash">git rm hello-copy.txt
+git commit -m &quot;delete hello-copy&quot;
+</code></pre>
+<pre><code class="language-text">C4
+ ├── tree → T4
+ │    └── hello.txt → B2
+ │
+ └── parent → C3
+</code></pre>
+<p>删掉副本后，沿父提交仍能访问之前的快照。</p>
+<pre><code class="language-text">C4 → C3 → C2 → C1
+ ↓    ↓    ↓    ↓
+T4   T3   T2   T1
+</code></pre>
+<p>从 <code>main</code> 顺着 C4 找到 C3，再读 C3 的 Tree T3，还能通过副本的名字找到 B1。Git 把这样沿引用找得到的对象叫作<strong>可达对象</strong>。</p>
+<h2>八、Tree Entry 中的权限信息</h2>
+<p>回头看第一次提交里的 <code>100644</code>。它和文件名一起记在 Tree Entry 里，所以两条记录可以指向同一个 Blob，各自用不同的文件模式。</p>
+<pre><code class="language-text">100644 a.txt\0&lt;B1&gt;
+100755 b.txt\0&lt;B1&gt;
+</code></pre>
+<p>两个文件共用 B1，其中只有 <code>b.txt</code> 可执行。下面是 Git 常见的模式。</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100644</td>
+<td>普通非执行文件</td>
+</tr>
+<tr>
+<td>100755</td>
+<td>普通可执行文件</td>
+</tr>
+<tr>
+<td>120000</td>
+<td>符号链接</td>
+</tr>
+<tr>
+<td>040000</td>
+<td>子目录 Tree</td>
+</tr>
+<tr>
+<td>160000</td>
+<td>Submodule / Gitlink</td>
+</tr>
+</tbody>
+</table>
+<p>对普通文件，Git 主要记录可执行位。比如 Unix 权限 <code>600</code>、<code>640</code> 都会记作 <code>100644</code>，<code>700</code>、<code>750</code> 都会记作 <code>100755</code>。所以 git 保存的并不是一个跨系统的完美的权限信息</p>
+<h2>九、分支：只是 Commit 的引用</h2>
+<pre><code class="language-bash">git branch old-version HEAD~2 # 从当前 C4 沿父提交回退两步，在 C2 建分支
+</code></pre>
+<p>此时两个分支分别指向：</p>
+<pre><code class="language-text">main        → C4
+old-version → C2
+</code></pre>
+<p>创建分支只多了一条指向 C2 的引用，Blob、Tree 和 Commit 都复用原来的对象。</p>
+<pre><code class="language-bash">git switch old-version # 切换到指向 C2 的分支
+</code></pre>
+<p>Git 会读取目标 Commit，然后沿着：</p>
+<pre><code class="language-text">Commit → Tree → Blob
+</code></pre>
+<p>从本地对象库找到目标版本的内容，再更新 Index 和工作区。这里会检出 C2 里的两个文件。</p>
+<pre><code class="language-text">hello.txt
+hello-copy.txt
+</code></pre>
+<h2>十、Push：Git 究竟传输了什么？</h2>
+<pre><code class="language-bash">git switch main # 切回 C4
+git init --bare -b main ../remote.git # 创建空的裸仓库，模拟远端
+git remote add origin ../remote.git # 配置远端地址
+git push -u origin main # 推送 main，并设置上游分支
+</code></pre>
+<p>远端的 <code>main</code> 要指向 C4，得先拿到它需要的对象。Git 会根据远端已有的引用判断哪些对象可以省下。这次远端是空的，从 C4 能走到的对象都得发过去。</p>
+<pre><code class="language-text">C4、C3、C2、C1
+T4、T3、T2、T1
+B1、B2
+</code></pre>
+<p>一共 10 个逻辑对象，Git 会把它们装进 Packfile 发送。</p>
+<p>Push 完成后，远端更新分支引用：</p>
+<pre><code class="language-text">refs/heads/main → C4
+</code></pre>
+<h2>十一、Packfile：Git 如何高效存储对象？</h2>
+<p>独立对象各占一个文件，仓库大了就会积累许多小文件。</p>
+<pre><code class="language-bash">git gc # 整理对象，将独立对象打包
+</code></pre>
+<p>打包后，磁盘上会出现这两种文件。</p>
+<pre><code class="language-text">.git/objects/pack/
+    pack-xxxx.pack
+    pack-xxxx.idx
+</code></pre>
+<p><code>.pack</code> 保存对象数据，<code>.idx</code> 让 Git 能从 OID 查到对象这次打包的位置，也就是包内偏移（offset）。</p>
+<p>打开一个 Packfile，从头到尾是这些字段。</p>
+<pre><code class="language-text">PACK
+Version
+Object Count
+Object Entries
+Checksum
+</code></pre>
+<p>Object Entry 可以保存完整对象，也可以保存 Delta，用 COPY 和 INSERT 指令描述如何从基对象还原目标对象。</p>
+<p>对象换个包、换个偏移，Commit 和 Tree 里的 OID 照样有效。服务端和客户端因此可以各自打包。</p>
+<h2>十二、Clone：另一台机器如何恢复整个项目？</h2>
+<pre><code class="language-bash">git clone --no-local ../remote.git ../machine-b # 走传输流程，模拟另一台机器克隆
+</code></pre>
+<p>克隆时，Git 先读远端的引用，确定要下载哪些对象，通常用 Packfile 接收。对象进了本地库，Git 就建好 <code>main</code> 和 <code>origin/main</code>，按 C4 填好暂存区，把文件检出到工作区。</p>
+<pre><code class="language-text">C4
+ └── T4
+      └── hello.txt → B2
+</code></pre>
+<p>工作区只检出 <code>hello.txt</code>，内容是 <code>hello git</code>。</p>
+<p>这里推送的是 main。克隆后沿 main 的提交历史，依然可以读到 C2 的 Tree 和 Blob。</p>
+<pre><code class="language-bash">git -C ../machine-b show HEAD~2:hello-copy.txt # 从 C2 读取副本，输出 hello world
+</code></pre>
+<h2>十三、底层能力怎么变成上层资源？</h2>
+<p>文件系统提供读写能力。Git 在上面定义了对象和引用，才有了可以检出、传输和恢复的版本。</p>
+<p>Go 里写一句 <code>go f()</code>，交给 runtime 的是一个 goroutine，runtime 再找线程来运行它。Docker 容器也是这么搭出来的，Linux namespaces 隔离容器能看到的资源，cgroups 限制它能用多少。虚拟内存用页表把进程看到的地址映射到物理内存，数据库则用存储和索引支撑表、事务和查询。</p>
+<p>回到刚才的实验，<code>old-version</code> 只记下了一个提交 ID，切过去就能把当时的两个文件都找回来。Git 借助文件系统的读写能力，让一整份项目快照可以用一个提交 ID 找回。这就是**资源再抽象（Resource Abstraction）**在这个例子里的作用。</p>
+<p>那么问题来了：Agent 又是对什么资源的抽象？</p>
+</article></main></div>
+  <script type="module" crossorigin src="/assets/index-Bocl9yFf.js"></script>
+</body>
+</html>

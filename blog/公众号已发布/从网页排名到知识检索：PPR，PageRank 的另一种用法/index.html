@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <title>从网页排名到知识检索：PPR，PageRank 的另一种用法 | LZ AI NOTE</title>
+  <meta name="description" content="&lt;! 写作锚点 读者收获：能从三国文字构建的关系图看懂 PageRank 与 PPR 的分数分配，并分清第一轮结果和最终稳态。 核心判断：沿边传播规则不变时，持续改变随机跳转的目标，可以让同一张图产生围绕不同问题的排名。 如何推进：先提出刘备阵营与赤壁之战的查找问题，整理原文关系，依次演示普通 PageRank、PPR 的逐轮分配，最后换问题对照，并回到资…">
+  <meta name="author" content="LZ">
+  <meta name="DC.title" content="从网页排名到知识检索：PPR，PageRank 的另一种用法">
+  <meta name="DC.creator" content="LZ">
+  <meta name="DC.date" content="2026-12-04">
+  <meta name="DC.identifier" content="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%E7%BD%91%E9%A1%B5%E6%8E%92%E5%90%8D%E5%88%B0%E7%9F%A5%E8%AF%86%E6%A3%80%E7%B4%A2%EF%BC%9APPR%EF%BC%8CPageRank%20%E7%9A%84%E5%8F%A6%E4%B8%80%E7%A7%8D%E7%94%A8%E6%B3%95">
+  <meta name="DC.publisher" content="LZ AI NOTE">
+  <meta name="DC.language" content="zh-CN">
+  <link rel="canonical" href="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%E7%BD%91%E9%A1%B5%E6%8E%92%E5%90%8D%E5%88%B0%E7%9F%A5%E8%AF%86%E6%A3%80%E7%B4%A2%EF%BC%9APPR%EF%BC%8CPageRank%20%E7%9A%84%E5%8F%A6%E4%B8%80%E7%A7%8D%E7%94%A8%E6%B3%95">
+  <link rel="alternate" type="application/ld+json" href="https://wizardpisces.github.io/ai-index.json" title="LZ AI NOTE 文章索引">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="LZ AI NOTE">
+  <meta property="og:title" content="从网页排名到知识检索：PPR，PageRank 的另一种用法 | LZ AI NOTE">
+  <meta property="og:description" content="&lt;! 写作锚点 读者收获：能从三国文字构建的关系图看懂 PageRank 与 PPR 的分数分配，并分清第一轮结果和最终稳态。 核心判断：沿边传播规则不变时，持续改变随机跳转的目标，可以让同一张图产生围绕不同问题的排名。 如何推进：先提出刘备阵营与赤壁之战的查找问题，整理原文关系，依次演示普通 PageRank、PPR 的逐轮分配，最后换问题对照，并回到资…">
+  <meta property="og:url" content="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%E7%BD%91%E9%A1%B5%E6%8E%92%E5%90%8D%E5%88%B0%E7%9F%A5%E8%AF%86%E6%A3%80%E7%B4%A2%EF%BC%9APPR%EF%BC%8CPageRank%20%E7%9A%84%E5%8F%A6%E4%B8%80%E7%A7%8D%E7%94%A8%E6%B3%95">
+  <meta property="og:image" content="https://wizardpisces.github.io/covers/ppr-knowledge-retrieval.png">
+  <meta name="twitter:image" content="https://wizardpisces.github.io/covers/ppr-knowledge-retrieval.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"从网页排名到知识检索：PPR，PageRank 的另一种用法","description":"\u003c! 写作锚点 读者收获：能从三国文字构建的关系图看懂 PageRank 与 PPR 的分数分配，并分清第一轮结果和最终稳态。 核心判断：沿边传播规则不变时，持续改变随机跳转的目标，可以让同一张图产生围绕不同问题的排名。 如何推进：先提出刘备阵营与赤壁之战的查找问题，整理原文关系，依次演示普通 PageRank、PPR 的逐轮分配，最后换问题对照，并回到资…","url":"https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%E7%BD%91%E9%A1%B5%E6%8E%92%E5%90%8D%E5%88%B0%E7%9F%A5%E8%AF%86%E6%A3%80%E7%B4%A2%EF%BC%9APPR%EF%BC%8CPageRank%20%E7%9A%84%E5%8F%A6%E4%B8%80%E7%A7%8D%E7%94%A8%E6%B3%95","mainEntityOfPage":"https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%E7%BD%91%E9%A1%B5%E6%8E%92%E5%90%8D%E5%88%B0%E7%9F%A5%E8%AF%86%E6%A3%80%E7%B4%A2%EF%BC%9APPR%EF%BC%8CPageRank%20%E7%9A%84%E5%8F%A6%E4%B8%80%E7%A7%8D%E7%94%A8%E6%B3%95","dateModified":"2026-12-04","image":"https://wizardpisces.github.io/covers/ppr-knowledge-retrieval.png","inLanguage":"zh-CN","isAccessibleForFree":true,"author":{"@type":"Person","name":"LZ","url":"https://wizardpisces.github.io/blog/Introduction"},"publisher":{"@type":"Organization","name":"LZ AI NOTE","url":"https://wizardpisces.github.io"},"copyrightHolder":{"@type":"Organization","name":"LZ AI NOTE"},"creditText":"引用：从网页排名到知识检索：PPR，PageRank 的另一种用法，LZ AI NOTE，https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%BB%8E%E7%BD%91%E9%A1%B5%E6%8E%92%E5%90%8D%E5%88%B0%E7%9F%A5%E8%AF%86%E6%A3%80%E7%B4%A2%EF%BC%9APPR%EF%BC%8CPageRank%20%E7%9A%84%E5%8F%A6%E4%B8%80%E7%A7%8D%E7%94%A8%E6%B3%95","about":["公众号已发布"]}</script>
+</head>
+<body>
+  <div id="app"><main><article><p>LZ AI NOTE · AI 公众号与知识站</p><h1>从网页排名到知识检索：PPR，PageRank 的另一种用法</h1><!-- 写作锚点
+读者收获：能从三国文字构建的关系图看懂 PageRank 与 PPR 的分数分配，并分清第一轮结果和最终稳态。
+核心判断：沿边传播规则不变时，持续改变随机跳转的目标，可以让同一张图产生围绕不同问题的排名。
+如何推进：先提出刘备阵营与赤壁之战的查找问题，整理原文关系，依次演示普通 PageRank、PPR 的逐轮分配，最后换问题对照，并回到资料检索与原文核验。
+-->
+<h1>从网页排名到知识检索：PPR，PageRank 的另一种用法</h1>
+<h2>一、从 PageRank 到 PPR</h2>
+<p>前面介绍了 PageRank 及其在 AI 代码地图中的应用。它处理的是网页链接构成的网络中，给网页进行重要性排名；以及一堆代码中，找出最值得投喂给 Agent 的代码；</p>
+<p><strong>把这套思路迁移到知识检索，就需要回答一个新问题：如何让节点的重要性不再面向整个网络，而是取决于它与当前问题的关联程度？</strong></p>
+<p>比如知识库中有很多关于三国的人物和事件资料。现在你问 AI：“刘备阵营里，哪些人和赤壁之战有关？”</p>
+<p>答案分散在不同段落中：一个段落讲诸葛亮，一段讲关羽，另一个段落讲赤壁之战。单纯依靠关键词或文本相似度，很难能把这些信息有效联系起来。</p>
+<p>这时就需要 PageRank 的一个变体：个性化 PageRank（Personalized PageRank，简称 PPR）。</p>
+<p><strong>它保留了 PageRank 沿着关系传播分数的思路，但让分数在随机跳转时回到与当前问题相关的节点。这样系统就能从问题出发，在关系网络中寻找可能相关的信息。</strong></p>
+<p>HippoRAG 就用这套思路，把知识图谱和 PPR 结合起来，让 AI 不只检索相似的文本，也沿着实体之间的关系寻找答案。</p>
+<p>接下来举个简单例子推导这个知识的检索过程</p>
+<h2>二、先把文本变成关系网络</h2>
+<p>要理解 PPR 如何帮助知识检索，我们先看一个简化的三国知识库。</p>
+<p>假设里面有以下几个段落：</p>
+<ul>
+<li><strong>P1</strong> 刘备三顾茅庐，请诸葛亮出山。</li>
+<li><strong>P2</strong> 诸葛亮与周瑜共同参与赤壁之战。</li>
+<li><strong>P3</strong> 周瑜是孙权麾下的重要将领。</li>
+<li><strong>P4</strong> 关羽在华容道截击曹操。</li>
+<li><strong>P5</strong> 关羽是刘备麾下的重要将领。</li>
+<li><strong>P6</strong> 张飞是刘备的结义兄弟。</li>
+</ul>
+<p>要回答的问题：“刘备阵营里，哪些人和赤壁之战有关？”</p>
+<p>传统办法是直接关键词检索召回</p>
+<ul>
+<li><strong>“刘备”</strong> 命中 P1、P5、P6。</li>
+<li><strong>“赤壁之战”</strong> 命中 P2。</li>
+</ul>
+<p>但这样只能找到直接包含关键词的段落。比如，P2 提到了诸葛亮和周瑜，却没有提到刘备；P5 提到了关羽和刘备，却没有提到赤壁之战。</p>
+<p>所以只看关键词，就很难把分散的信息联系起来综合评估。</p>
+<p>我们把与问题有关的实体连起来。每一行是一组相邻节点：</p>
+<blockquote>
+<p><strong>刘备</strong> ↔ 诸葛亮、关羽、张飞<br>
+<strong>赤壁之战</strong> ↔ 诸葛亮、关羽、周瑜<br>
+<strong>孙权</strong> ↔ 周瑜</p>
+</blockquote>
+<p>这里把关羽在华容道的情节归到赤壁之战的相关资料中。顺着连线看，<strong>诸葛亮和关羽同时连着刘备与赤壁之战</strong>。</p>
+<p>有了这张图，原本分散在不同段落中的信息就被连接起来了。</p>
+<p>接下来，我们看看 PageRank 和 PPR 在同一个问题上的不同计分策略</p>
+<h2>三、普通 PageRank：分数分给整个网络</h2>
+<p>先回顾一下普通 PageRank 的计算思路。</p>
+<p>假设图中有 7 个节点：</p>
+<p>刘备、诸葛亮、关羽、张飞、孙权、周瑜、赤壁之战。</p>
+<p>我们把总分设为 100 分，初始时平均分给这 7 个节点，每个节点约 <strong>14.29 分</strong>。</p>
+<p>每一轮分数分配时，每个节点都会拿出自己的分数：</p>
+<ul>
+<li>80% 沿着关系边传播，平均分给相邻节点。</li>
+<li>20% 通过随机跳转，平均分给图中的所有节点。</li>
+</ul>
+<p>例如，刘备的 <strong>14.29 分</strong>分两路发出：</p>
+<blockquote>
+<p><strong>沿边 80% · 11.43 分</strong><br>
+→ 诸葛亮、关羽、张飞各 <strong>3.81 分</strong></p>
+<p><strong>跳转 20% · 2.86 分</strong><br>
+→ 全图 7 个节点各 <strong>0.41 分</strong></p>
+</blockquote>
+<p>其他节点也按照相同的规则分配自己的分数。</p>
+<p>每一轮都是 <strong>分出手上的分数 → 加总收到的分数 → 开始下一轮</strong>。重复到分数趋于稳定，就得到 PageRank 的稳态分数。</p>
+<p>普通 PageRank 关注整个网络的结构：一个节点与多少节点相连，以及连接它的节点有多重要。</p>
+<p>但它有一个特点：无论我们提出什么问题，随机跳转的分数始终平均分给全图所有节点。问题重要性在最终的稳态得分中并未体现出来</p>
+<h2>四、PPR：让分数围绕当前问题传播</h2>
+<p>假设现在的问题是：</p>
+<p>“刘备阵营里，哪些人和赤壁之战有关？”</p>
+<p>我们真正关心的是两个节点：</p>
+<ul>
+<li>刘备</li>
+<li>赤壁之战</li>
+</ul>
+<p>那么，能不能让分数从这两个节点出发，并优先在它们周围传播？这就是 PPR 的设计思路。</p>
+<p>它和普通 PageRank 的分数传播规则基本相同，仍然是：</p>
+<ul>
+<li>80% 沿着关系边传播。</li>
+<li>20% 通过随机跳转重新分配。</li>
+</ul>
+<p>唯一关键的区别是：<strong>随机跳转时，分数不再平均分给全图，而是回到当前问题指定的种子节点。</strong></p>
+<p>这里，我们把刘备和赤壁之战作为种子节点，初始分数<strong>各 50 分</strong>，其他节点从 <strong>0 分</strong>开始。</p>
+<p><strong>第一轮 · 沿边传播 80%</strong></p>
+<blockquote>
+<p><strong>刘备</strong>拿出 40 分<br>
+→ <strong>诸葛亮、关羽</strong>、张飞各 13.33 分</p>
+<p><strong>赤壁之战</strong>拿出 40 分<br>
+→ <strong>诸葛亮、关羽</strong>、周瑜各 13.33 分</p>
+</blockquote>
+<p><strong>第一轮 · 随机跳转 20%</strong></p>
+<blockquote>
+<p>两个种子各拿出 10 分，合计 <strong>20 分</strong><br>
+→ <strong>刘备、赤壁之战</strong>各收到 10 分</p>
+</blockquote>
+<p>第一轮分配完成后，把所有节点收到的分数加起来：</p>
+<table>
+<thead>
+<tr>
+<th>节点</th>
+<th>第一轮得分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>诸葛亮、关羽</td>
+<td>各 <strong>26.67</strong> 分</td>
+</tr>
+<tr>
+<td>张飞、周瑜</td>
+<td>各 13.33 分</td>
+</tr>
+<tr>
+<td>刘备、赤壁之战</td>
+<td>各 10 分</td>
+</tr>
+<tr>
+<td>孙权</td>
+<td>0 分</td>
+</tr>
+</tbody>
+</table>
+<p>第一轮结束后，诸葛亮和关羽都得到了较高的分数。因为它们同时连接着两个种子节点：刘备和赤壁之战。</p>
+<p>到了第二轮，刚收到分数的诸葛亮也开始向外传播：</p>
+<blockquote>
+<p><strong>诸葛亮 · 26.67 分</strong><br>
+沿边分出约 21.33 分<br>
+→ <strong>刘备、赤壁之战</strong>各得约 10.67 分</p>
+</blockquote>
+<p>与此同时，每轮仍然会有 20 分通过随机跳转回到两个种子节点，各分配 10 分。</p>
+<p>这样一轮一轮地计算下去，分数会在关系网络中不断传播，最终逐渐趋于稳定。</p>
+<p><strong>这时分数较高的节点，在当前问题所关注的关系网络中更加重要。</strong></p>
+<h2>五、普通 PageRank 和 PPR 有什么区别？</h2>
+<p>两者的分数传播规则其实非常接近，核心区别只有一个：随机跳转时，分数回到哪里。</p>
+<table>
+<thead>
+<tr>
+<th>每轮分配</th>
+<th>普通 PageRank</th>
+<th>PPR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>沿边传播 80%</td>
+<td>相邻节点</td>
+<td>相邻节点</td>
+</tr>
+<tr>
+<td>随机跳转 20%</td>
+<td>全部节点</td>
+<td>刘备、赤壁之战</td>
+</tr>
+</tbody>
+</table>
+<p>普通 PageRank 的随机跳转面向整个网络，因此得到的是相对全局的节点重要性。</p>
+<p>PPR 的随机跳转则回到当前问题指定的种子节点，因此得到的是围绕当前问题的节点重要性。</p>
+<p>如果把问题换成：“孙权和赤壁之战之间有哪些相关人物？”，则只需要把随机跳转的落点改成孙权和赤壁之战。</p>
+<p>同一张图，关系没有变化，沿边传播规则没有变化，只改变随机跳转的目标，最终稳定下来的分数分布就会不同（围绕不同问题核心进行分配）。</p>
+<h2>六、从 PPR 到 HippoRAG</h2>
+<p>PPR 策略是在一堆信息中寻找更值得关注的节点。区别在于它把节点放进关系网络中，再结合当前问题计算重要性。</p>
+<p>HippoRAG 把这种思路用于知识检索：通过知识图谱连接分散的信息，再借助 PPR 找出值得关注的节点，为语言模型提供更贴近当前问题的上下文和证据。</p>
+<p>核心机制：<strong>检索除了比较单点相似度，还会沿着关系网络判断哪些信息更值得关注。</strong></p>
+<h2>参考资料</h2>
+<ol>
+<li>NetworkX，pagerank 的 personalization、alpha 与迭代说明：<a href="https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.link_analysis.pagerank_alg.pagerank.html">https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.link_analysis.pagerank_alg.pagerank.html</a></li>
+</ol>
+<p><em>LZ AI Note｜记录现象，追问本质。复杂的事情，简单说。</em></p>
+</article></main></div>
+  <script type="module" crossorigin src="/assets/index-Bocl9yFf.js"></script>
+</body>
+</html>

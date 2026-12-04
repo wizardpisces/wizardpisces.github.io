@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>从 Task Automation 到 Attention Liberation：重构 AI 时代的企业生产力评价体系 | LZ AI NOTE</title>
+  <meta name="description" content="&lt;! 写作锚点 读者收获：评价 AI 项目时，能把交付同等质量结果所需的人工投入算进去。 核心判断：任务被自动化之后，审核、跟进和接手异常仍然占用人的注意力。 如何推进：从代码、会议纪要和客服工单看见遗漏的工作，再用一笔开发任务的账讨论是否扩大部署。 从 Task Automation 到 Attention Liberation：重构 AI 时代的企业生…">
+  <meta name="author" content="LZ">
+  <meta name="DC.title" content="从 Task Automation 到 Attention Liberation：重构 AI 时代的企业生产力评价体系">
+  <meta name="DC.creator" content="LZ">
+  <meta name="DC.date" content="2026-12-01">
+  <meta name="DC.identifier" content="https://wizardpisces.github.io/blog/_hidden/%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E4%BB%8E%20Task%20Automation%20%E5%88%B0%20Attention%20Liberation%EF%BC%9A%E9%87%8D%E6%9E%84%20AI%20%E6%97%B6%E4%BB%A3%E7%9A%84%E4%BC%81%E4%B8%9A%E7%94%9F%E4%BA%A7%E5%8A%9B%E8%AF%84%E4%BB%B7%E4%BD%93%E7%B3%BB">
+  <meta name="DC.publisher" content="LZ AI NOTE">
+  <meta name="DC.language" content="zh-CN">
+  <link rel="canonical" href="https://wizardpisces.github.io/blog/_hidden/%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E4%BB%8E%20Task%20Automation%20%E5%88%B0%20Attention%20Liberation%EF%BC%9A%E9%87%8D%E6%9E%84%20AI%20%E6%97%B6%E4%BB%A3%E7%9A%84%E4%BC%81%E4%B8%9A%E7%94%9F%E4%BA%A7%E5%8A%9B%E8%AF%84%E4%BB%B7%E4%BD%93%E7%B3%BB">
+  <link rel="alternate" type="application/ld+json" href="https://wizardpisces.github.io/ai-index.json" title="LZ AI NOTE 文章索引">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="LZ AI NOTE">
+  <meta property="og:title" content="从 Task Automation 到 Attention Liberation：重构 AI 时代的企业生产力评价体系 | LZ AI NOTE">
+  <meta property="og:description" content="&lt;! 写作锚点 读者收获：评价 AI 项目时，能把交付同等质量结果所需的人工投入算进去。 核心判断：任务被自动化之后，审核、跟进和接手异常仍然占用人的注意力。 如何推进：从代码、会议纪要和客服工单看见遗漏的工作，再用一笔开发任务的账讨论是否扩大部署。 从 Task Automation 到 Attention Liberation：重构 AI 时代的企业生…">
+  <meta property="og:url" content="https://wizardpisces.github.io/blog/_hidden/%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E4%BB%8E%20Task%20Automation%20%E5%88%B0%20Attention%20Liberation%EF%BC%9A%E9%87%8D%E6%9E%84%20AI%20%E6%97%B6%E4%BB%A3%E7%9A%84%E4%BC%81%E4%B8%9A%E7%94%9F%E4%BA%A7%E5%8A%9B%E8%AF%84%E4%BB%B7%E4%BD%93%E7%B3%BB">
+  
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"从 Task Automation 到 Attention Liberation：重构 AI 时代的企业生产力评价体系","description":"\u003c! 写作锚点 读者收获：评价 AI 项目时，能把交付同等质量结果所需的人工投入算进去。 核心判断：任务被自动化之后，审核、跟进和接手异常仍然占用人的注意力。 如何推进：从代码、会议纪要和客服工单看见遗漏的工作，再用一笔开发任务的账讨论是否扩大部署。 从 Task Automation 到 Attention Liberation：重构 AI 时代的企业生…","url":"https://wizardpisces.github.io/blog/_hidden/%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E4%BB%8E%20Task%20Automation%20%E5%88%B0%20Attention%20Liberation%EF%BC%9A%E9%87%8D%E6%9E%84%20AI%20%E6%97%B6%E4%BB%A3%E7%9A%84%E4%BC%81%E4%B8%9A%E7%94%9F%E4%BA%A7%E5%8A%9B%E8%AF%84%E4%BB%B7%E4%BD%93%E7%B3%BB","mainEntityOfPage":"https://wizardpisces.github.io/blog/_hidden/%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E4%BB%8E%20Task%20Automation%20%E5%88%B0%20Attention%20Liberation%EF%BC%9A%E9%87%8D%E6%9E%84%20AI%20%E6%97%B6%E4%BB%A3%E7%9A%84%E4%BC%81%E4%B8%9A%E7%94%9F%E4%BA%A7%E5%8A%9B%E8%AF%84%E4%BB%B7%E4%BD%93%E7%B3%BB","dateModified":"2026-12-01","inLanguage":"zh-CN","isAccessibleForFree":true,"author":{"@type":"Person","name":"LZ","url":"https://wizardpisces.github.io/blog/Introduction"},"publisher":{"@type":"Organization","name":"LZ AI NOTE","url":"https://wizardpisces.github.io"},"copyrightHolder":{"@type":"Organization","name":"LZ AI NOTE"},"creditText":"引用：从 Task Automation 到 Attention Liberation：重构 AI 时代的企业生产力评价体系，LZ AI NOTE，https://wizardpisces.github.io/blog/_hidden/%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E4%BB%8E%20Task%20Automation%20%E5%88%B0%20Attention%20Liberation%EF%BC%9A%E9%87%8D%E6%9E%84%20AI%20%E6%97%B6%E4%BB%A3%E7%9A%84%E4%BC%81%E4%B8%9A%E7%94%9F%E4%BA%A7%E5%8A%9B%E8%AF%84%E4%BB%B7%E4%BD%93%E7%B3%BB","about":["_hidden","文章素材"]}</script>
+</head>
+<body>
+  <div id="app"><main><article><p>LZ AI NOTE · AI 公众号与知识站</p><h1>从 Task Automation 到 Attention Liberation：重构 AI 时代的企业生产力评价体系</h1><!-- 写作锚点
+读者收获：评价 AI 项目时，能把交付同等质量结果所需的人工投入算进去。
+核心判断：任务被自动化之后，审核、跟进和接手异常仍然占用人的注意力。
+如何推进：从代码、会议纪要和客服工单看见遗漏的工作，再用一笔开发任务的账讨论是否扩大部署。
+-->
+<h1>从 Task Automation 到 Attention Liberation：重构 AI 时代的企业生产力评价体系</h1>
+<h2>一、AI 提高了产出，为什么人反而更忙了？</h2>
+<p>过去两年，企业引入 AI 的方式大多围绕一个目标：自动化任务，提高执行效率。</p>
+<p>于是，我们建立了一套看起来很合理的评价体系：</p>
+<ul>
+<li>一个 Coding Agent 一天能完成多少个任务？</li>
+<li>一个 AI 客服能处理多少次用户咨询？</li>
+<li>一个 AI 助手能生成多少份报告？</li>
+</ul>
+<p>这些指标衡量的是 AI 的执行能力和产出规模。但它们忽略了一个问题：<strong>AI 完成这些任务之后，人还需要投入多少注意力？</strong></p>
+<p>AI 可以在几分钟内生成几十份文档、提交多个代码变更，但人仍然需要理解这些产物、判断是否正确、处理异常，并为最终结果负责。</p>
+<p>机器的产出越来越多，人的监督负担也可能越来越重。</p>
+<h2>二、传统生产力指标为什么会失效？</h2>
+<h3>案例一：Coding Agent 完成了更多代码，但开发者需要 Review 更多代码</h3>
+<p>假设一个开发团队引入 Coding Agent。数据显示，代码生成速度提高了 5 倍，开发者每天提交的 PR 也更多了。从任务自动化的角度看，这是一次成功的生产力升级。</p>
+<p>但实际工作可能是这样的：</p>
+<p>开发者需要先向 Agent 解释业务背景、补充代码库上下文。Agent 执行过程中，需要有人处理权限和环境问题。代码生成之后，开发者还要检查逻辑、测试边界条件。对于不熟悉的代码，Review 本身甚至可能比从头编写更困难。</p>
+<p>如果计时到提交 PR 就结束，后面那段最费心的工作就漏掉了。开发者为了交付一个质量合格的变更，最终投入了多少时间？仅凭生成速度还看不出来。</p>
+<h3>案例二：AI 自动生成会议纪要，但没有减少会后的工作</h3>
+<p>再看一个更简单的场景：AI 会议助手。</p>
+<p>会议一结束，纪要就发到了群里。过去人工记录、整理的时间，确实省下来了。</p>
+<p>但看到行动项里写着「周五上线」，参会者可能还得回头核对：会上说的是「周五上线」，还是「周五确认能不能上线」？两句话都像一条完整的行动项，接下来要做的事却完全不同。</p>
+<p>参会者还要确认负责人和截止时间，把结果同步到项目管理系统，并跟进执行。如果一份纪要需要五个人逐条核对，只记下记录员省了多少时间，就漏掉了其他四个人的投入。</p>
+<h3>案例三：AI 客服处理了更多工单，但复杂问题都留给了人工</h3>
+<p>假设 AI 客服自动处理了 70% 的常规咨询，这看起来是一个非常成功的项目。</p>
+<p>但还要看，剩下的工单里是什么问题。人工客服接手时，可能需要重新阅读完整对话，弄清楚 AI 已经做过什么、之前的回答是否正确，再去处理用户最初的问题。</p>
+<p>如果简单的问题都由 AI 解决，人工接到的就更多是需要判断和纠错的问题。人工工单少了，每张工单要花的心力却可能更多。只知道自动处理了多少单，还算不出人工到底轻松了多少。</p>
+<h2>三、从 Task Automation 到 Attention Liberation</h2>
+<p>三个案例里，容易统计的都是已经完成的动作：提交 PR、发出纪要、关闭工单。要算清 AI 带来的收益，还得把审核代码的人、核对纪要的人和接手工单的人算进去。</p>
+<p>我们可以把这个差额叫作 <strong>Net Attention Released（净释放注意力）</strong>。先从能记录的部分入手：完成同样的任务，达到同样的交付质量，使用 AI 前后，各需要人投入多少分钟？</p>
+<p>回到 Coding Agent。假设开发者独立完成一次变更，要用 90 分钟编码、30 分钟审核。交给 Agent 后，这 120 分钟去了哪里？</p>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 164" width="100%" role="img" aria-label="同一开发任务，传统流程人工投入120分钟；使用AI后仍需55分钟，净省65分钟。两条横条采用同一时间尺度。">
+  <title>一次开发任务中的人工投入</title>
+  <rect width="320" height="164" rx="12" fill="#f3f6fa"/>
+  <g font-family="sans-serif" fill="#18354b" font-size="14">
+    <text x="16" y="28">传统流程 · 人工投入 120 分钟</text>
+    <rect x="16" y="39" width="288" height="15" rx="3" fill="#365975"/>
+    <text x="16" y="84">AI 流程 · 人工投入 55 分钟</text>
+    <rect x="16" y="95" width="288" height="15" rx="3" fill="#dbe7e1"/>
+    <rect x="16" y="95" width="132" height="15" rx="3" fill="#365975"/>
+    <path d="M148 117 v5 h156 v-5" fill="none" stroke="#426c57"/>
+    <text x="226" y="146" text-anchor="middle" fill="#315b47">省下 65 分钟</text>
+  </g>
+</svg>
+<p>其中，55 分钟的人工投入包括：</p>
+<table>
+<thead>
+<tr>
+<th>开发者在做什么</th>
+<th style="text-align:right">投入时间</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>准备上下文、说明需求</td>
+<td style="text-align:right">10 分钟</td>
+</tr>
+<tr>
+<td>监督执行、必要时介入</td>
+<td style="text-align:right">10 分钟</td>
+</tr>
+<tr>
+<td>审核代码、验证结果</td>
+<td style="text-align:right">25 分钟</td>
+</tr>
+<tr>
+<td>处理异常、返工</td>
+<td style="text-align:right">10 分钟</td>
+</tr>
+</tbody>
+</table>
+<p>Agent 在后台跑了多久，要和这笔账分开算。它跑半小时，开发者能放心去做别的事，这半小时就可以留给其他工作。如果开发者必须盯着进度，随时准备介入，这段时间就要算进去。</p>
+<p>这个例子里净省了 65 分钟。分钟数能说明人被占用了多久；至于剩下的工作有多费心，还要看它像例行核对，还是像客服接手一场棘手的纠纷。</p>
+<h2>四、从 Attention P&amp;L 开始：让注意力成为 AI 应用的经营指标</h2>
+<p>企业可以给每个 AI 应用记一张 <strong>Attention P&amp;L（注意力损益表）</strong>。上线前记原有流程的人力投入，上线后把交互、监督、审核和返工逐项列出来，同时核对交付质量和风险。</p>
+<p>这张表除了告诉我们省了多少，还能看出下一步值得改哪里。</p>
+<p>前面的开发任务里，55 分钟人工投入中，有 10 分钟花在监督上，25 分钟花在审核上。加起来是 35 分钟，占了六成多。文中把这个占比称为 <strong>Attention Bottleneck Ratio（注意力瓶颈率）</strong>。</p>
+<p>假设下一轮优化能让 Agent 写代码再快一倍。如果开发者原本就能在生成期间做别的事，变更会更早进入审核，但这 35 分钟可能一分钟也没省下来。</p>
+<p>这时值得去看那 25 分钟的审核究竟花在哪儿。如果开发者每次都要手动复测相同的边界条件，补上自动化测试，就有机会省下重复验证的时间。如果时间花在判断一次高风险变更是否可以上线，保留人工审核也很合理。占比高，提供的是一个值得调查的环节。</p>
+<h2>五、把注意力释放纳入 AI 项目的投资决策</h2>
+<p><strong>第一步，建立基线。</strong> 在引入 AI 之前，选一批典型任务，记录人工投入、交付质量和完成周期。</p>
+<p><strong>第二步，核算注意力损益。</strong> 上线后，用范围和风险相近的任务做对照。其他同事接手的审核和返工，也计入同一笔账。</p>
+<p><strong>第三步，识别瓶颈。</strong> 找出人最费心的环节，再决定下一轮投入放在模型、工作流、测试验证，还是权限和审批上。</p>
+<p><strong>第四步，决定是否扩大部署。</strong> 如果质量稳定，团队也持续省下了时间，可以考虑推广。如果执行更快了，人却仍然得全程盯着，先改监督流程。如果人工投入增加，质量也没有改善，就该暂停扩展。</p>
+<p>要估计全年的收益，可以从一年里实际会发生多少次同类任务入手。前面每次省下的 65 分钟，只有在任务难度、交付要求和审核负担相近时，才适合用来推算。得到的收益还要和实施、维护成本放在一起看。</p>
+<h2>六、AI 时代，企业需要重新定义生产力</h2>
+<p>同一个 Coding Agent，在一份报表里写着「代码生成速度提高了 5 倍」，在另一份报表里写着「交付一次合格变更，开发者少投入了 65 分钟」。前一个数字解释了为什么团队愿意试，后一个数字才帮助团队决定值不值得继续用。</p>
+<p><strong>衡量 AI 是否成功，除了问它替人完成了多少任务，还应该问：为了获得这些结果，人究竟少付出了多少注意力？</strong></p>
+</article></main></div>
+  <script type="module" crossorigin src="/assets/index-Bocl9yFf.js"></script>
+</body>
+</html>

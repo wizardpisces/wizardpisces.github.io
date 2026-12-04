@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>**1. 总览：从自然语言需求到最终交付** | LZ AI NOTE</title>
+  <meta name="description" content="1. 总览：从自然语言需求到最终交付 2. 需求分析与拆分：从业务规则到 Feature 核心思想：先按用户行为和业务价值拆 Feature，而不是按技术层拆分。 不推荐：Horizontal Slicing 问题：三个部分各自完成，但用户仍然无法使用完整功能。 推荐：Vertical Slicing 每个 Feature 尽可能形成独立的业务闭环。 3.…">
+  <meta name="author" content="LZ">
+  <meta name="DC.title" content="**1. 总览：从自然语言需求到最终交付**">
+  <meta name="DC.creator" content="LZ">
+  <meta name="DC.date" content="2026-12-04">
+  <meta name="DC.identifier" content="https://wizardpisces.github.io/blog/_hidden/coding-agent%20%E6%96%B9%E6%A1%88/%E4%BB%8E%E5%9B%BA%E5%AE%9A%E6%B5%81%E7%A8%8B%E5%88%B0%E4%BB%BB%E5%8A%A1%E9%A9%B1%E5%8A%A8%20-%20%E6%9E%B6%E6%9E%84%E5%9B%BE%EF%BC%9AMain%20Agent%20%E7%9A%84%20Feature%20%E7%BC%96%E6%8E%92%E8%AE%BE%E8%AE%A1">
+  <meta name="DC.publisher" content="LZ AI NOTE">
+  <meta name="DC.language" content="zh-CN">
+  <link rel="canonical" href="https://wizardpisces.github.io/blog/_hidden/coding-agent%20%E6%96%B9%E6%A1%88/%E4%BB%8E%E5%9B%BA%E5%AE%9A%E6%B5%81%E7%A8%8B%E5%88%B0%E4%BB%BB%E5%8A%A1%E9%A9%B1%E5%8A%A8%20-%20%E6%9E%B6%E6%9E%84%E5%9B%BE%EF%BC%9AMain%20Agent%20%E7%9A%84%20Feature%20%E7%BC%96%E6%8E%92%E8%AE%BE%E8%AE%A1">
+  <link rel="alternate" type="application/ld+json" href="https://wizardpisces.github.io/ai-index.json" title="LZ AI NOTE 文章索引">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="LZ AI NOTE">
+  <meta property="og:title" content="**1. 总览：从自然语言需求到最终交付** | LZ AI NOTE">
+  <meta property="og:description" content="1. 总览：从自然语言需求到最终交付 2. 需求分析与拆分：从业务规则到 Feature 核心思想：先按用户行为和业务价值拆 Feature，而不是按技术层拆分。 不推荐：Horizontal Slicing 问题：三个部分各自完成，但用户仍然无法使用完整功能。 推荐：Vertical Slicing 每个 Feature 尽可能形成独立的业务闭环。 3.…">
+  <meta property="og:url" content="https://wizardpisces.github.io/blog/_hidden/coding-agent%20%E6%96%B9%E6%A1%88/%E4%BB%8E%E5%9B%BA%E5%AE%9A%E6%B5%81%E7%A8%8B%E5%88%B0%E4%BB%BB%E5%8A%A1%E9%A9%B1%E5%8A%A8%20-%20%E6%9E%B6%E6%9E%84%E5%9B%BE%EF%BC%9AMain%20Agent%20%E7%9A%84%20Feature%20%E7%BC%96%E6%8E%92%E8%AE%BE%E8%AE%A1">
+  
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"**1. 总览：从自然语言需求到最终交付**","description":"1. 总览：从自然语言需求到最终交付 2. 需求分析与拆分：从业务规则到 Feature 核心思想：先按用户行为和业务价值拆 Feature，而不是按技术层拆分。 不推荐：Horizontal Slicing 问题：三个部分各自完成，但用户仍然无法使用完整功能。 推荐：Vertical Slicing 每个 Feature 尽可能形成独立的业务闭环。 3.…","url":"https://wizardpisces.github.io/blog/_hidden/coding-agent%20%E6%96%B9%E6%A1%88/%E4%BB%8E%E5%9B%BA%E5%AE%9A%E6%B5%81%E7%A8%8B%E5%88%B0%E4%BB%BB%E5%8A%A1%E9%A9%B1%E5%8A%A8%20-%20%E6%9E%B6%E6%9E%84%E5%9B%BE%EF%BC%9AMain%20Agent%20%E7%9A%84%20Feature%20%E7%BC%96%E6%8E%92%E8%AE%BE%E8%AE%A1","mainEntityOfPage":"https://wizardpisces.github.io/blog/_hidden/coding-agent%20%E6%96%B9%E6%A1%88/%E4%BB%8E%E5%9B%BA%E5%AE%9A%E6%B5%81%E7%A8%8B%E5%88%B0%E4%BB%BB%E5%8A%A1%E9%A9%B1%E5%8A%A8%20-%20%E6%9E%B6%E6%9E%84%E5%9B%BE%EF%BC%9AMain%20Agent%20%E7%9A%84%20Feature%20%E7%BC%96%E6%8E%92%E8%AE%BE%E8%AE%A1","dateModified":"2026-12-04","inLanguage":"zh-CN","isAccessibleForFree":true,"author":{"@type":"Person","name":"LZ","url":"https://wizardpisces.github.io/blog/Introduction"},"publisher":{"@type":"Organization","name":"LZ AI NOTE","url":"https://wizardpisces.github.io"},"copyrightHolder":{"@type":"Organization","name":"LZ AI NOTE"},"creditText":"引用：**1. 总览：从自然语言需求到最终交付**，LZ AI NOTE，https://wizardpisces.github.io/blog/_hidden/coding-agent%20%E6%96%B9%E6%A1%88/%E4%BB%8E%E5%9B%BA%E5%AE%9A%E6%B5%81%E7%A8%8B%E5%88%B0%E4%BB%BB%E5%8A%A1%E9%A9%B1%E5%8A%A8%20-%20%E6%9E%B6%E6%9E%84%E5%9B%BE%EF%BC%9AMain%20Agent%20%E7%9A%84%20Feature%20%E7%BC%96%E6%8E%92%E8%AE%BE%E8%AE%A1","about":["_hidden","coding-agent 方案"]}</script>
+</head>
+<body>
+  <div id="app"><main><article><p>LZ AI NOTE · AI 公众号与知识站</p><h1>**1. 总览：从自然语言需求到最终交付**</h1><h1><strong>1. 总览：从自然语言需求到最终交付</strong></h1>
+<pre><code>                +---------------------------+
+                |   Natural Language需求     |
+                +-------------+-------------+
+                              |
+                              v
+                +---------------------------+
+                |    Requirement Analyzer   |
+                |  需求分析、业务规则提取     |
+                +-------------+-------------+
+                              |
+                              v
+                +---------------------------+
+                |      Feature Planner      |
+                |      Feature Decomposition|
+                +-------------+-------------+
+                              |
+                              v
+                +---------------------------+
+                |       Plan Reviewer       |
+                |       拆分质量检查          |
+                +-------------+-------------+
+                              |
+                              v
+                +---------------------------+
+                |       Feature DAG         |
+                |   全局唯一的依赖关系结构    |
+                +-------------+-------------+
+                              |
+                              v
+                +---------------------------+
+                |     Execution Planner     |
+                |   Agent分配、并行度分析     |
+                +-------------+-------------+
+                              |
+                              v
+                +---------------------------+
+                |    Parallel Development   |
+                |                           |
+                |  Agent A   Agent B   Agent C|
+                |     |         |        |    |
+                |  Worktree  Worktree Worktree|
+                |     |         |        |    |
+                |  Branch A  Branch B Branch C|
+                +-------------+-------------+
+                              |
+                              v
+                +---------------------------+
+                |    Integration Manager    |
+                |  Merge / Conflict Resolve |
+                +-------------+-------------+
+                              |
+                              v
+                +---------------------------+
+                |     Integration Tests     |
+                |    Build / Regression     |
+                +-------------+-------------+
+                              |
+                              v
+                +---------------------------+
+                |         Verifier          |
+                |    Requirement Verification|
+                +-------------+-------------+
+                              |
+                              v
+                +---------------------------+
+                |      Final Deliverable    |
+                +---------------------------+
+</code></pre>
+<h1><strong>2. 需求分析与拆分：从业务规则到 Feature</strong></h1>
+<p>核心思想：先按用户行为和业务价值拆 Feature，而不是按技术层拆分。</p>
+<p><strong>不推荐：Horizontal Slicing</strong></p>
+<pre><code>             User Management
+                    |
+          +---------+---------+
+          |         |         |
+          v         v         v
+       Database   Backend  Frontend
+          |         |         |
+          +---------+---------+
+                    |
+                    v
+             Integration
+</code></pre>
+<p>问题：三个部分各自完成，但用户仍然无法使用完整功能。</p>
+<p><strong>推荐：Vertical Slicing</strong></p>
+<pre><code>             User Management
+                    |
+       +------------+------------+
+       |            |            |
+       v            v            v
+   Feature A    Feature B    Feature C
+   用户注册      用户登录      修改资料
+       |            |            |
+   +---+---+    +---+---+    +---+---+
+   |   |   |    |   |   |    |   |   |
+   UI API DB    UI API DB    UI API DB
+   |   |   |    |   |   |    |   |   |
+   +---+---+    +---+---+    +---+---+
+       |            |            |
+       v            v            v
+    Feature A    Feature B    Feature C
+    独立验收      独立验收      独立验收
+</code></pre>
+<p>每个 Feature 尽可能形成独立的业务闭环。</p>
+<h1><strong>3. 拆分质量检查：评审 Feature 草案并冻结计划</strong></h1>
+<p>拆分结果不要求每次完全一致，但必须满足质量要求。</p>
+<pre><code>          Initial Decomposition
+                    |
+                    v
+              Feature DAG
+                    |
+                    v
+             Plan Reviewer
+                    |
+       +------------+------------+
+       |                         |
+       v                         v
+    PASS                       FAIL
+       |                         |
+       v                         v
+     Freeze                 Local Revision
+       |                         |
+       v                         |
+   Development &lt;-----------------+
+</code></pre>
+<p>检查六项：</p>
+<pre><code>+----------------------+-----------------------------+
+| Coverage             | 需求是否全部覆盖             |
+| Clarity              | Feature 边界是否明确         |
+| Independence         | 是否尽量减少依赖             |
+| Testability          | 是否有明确验收标准           |
+| Boundedness          | Feature 是否过大             |
+| Consistency          | 是否重复或互相矛盾           |
++----------------------+-----------------------------+
+</code></pre>
+<h1><strong>4. 全局调度：用 Feature DAG 管理依赖与状态</strong></h1>
+<p>不需要再建立一张全局 Task DAG。</p>
+<pre><code>              Feature A
+             用户注册
+                  |
+          +-------+-------+
+          |               |
+          v               v
+      Feature B       Feature C
+      用户登录         用户资料管理
+          |               |
+          +-------+-------+
+                  |
+                  v
+              Feature D
+              用户权限管理
+</code></pre>
+<p>含义：</p>
+<ul>
+<li>A、B、C、D 可以并行</li>
+<li>DAG 是全局调度和状态管理的唯一依据。</li>
+</ul>
+<h1><strong>5. 执行规划：从 Feature 到 Agent 分工</strong></h1>
+<p>多个 Agent协同：</p>
+<pre><code>          Feature A: 用户注册
+                    |
+              Execution Plan
+                    |
+        +-----------+-----------+
+        |           |           |
+        v           v           v
+    Agent A     Agent B     Agent C
+    Backend     Frontend     Tests
+        |           |           |
+        v           v           v
+    Branch A   Branch B    Branch C
+        |           |           |
+        +-----------+-----------+
+                    |
+                    v
+               Integration
+                    |
+                    v
+                 Feature A
+                  Complete
+</code></pre>
+<p>注意：这是 Feature 内部的局部协作，不需要提升为全局 DAG。</p>
+<h1><strong>6. 变更检查：从预计修改到实际 Git Diff</strong></h1>
+<p>第一版不需要完整 Code Ownership Map。</p>
+<p>只需要比较 Agent 的 Expected Changes。</p>
+<pre><code>               Agent A
+                   |
+                   v
+           Expected Changes A
+                   |
+                   |
+               Agent B
+                   |
+                   v
+           Expected Changes B
+                   |
+                   |
+                   v
+           Path Overlap Detection
+                   |
+          +--------+--------+
+          |        |        |
+          v        v        v
+       No Overlap  Same Dir  Same File
+          |        |        |
+          v        v        v
+        Parallel  Warning   Serialize
+</code></pre>
+<p>核心判断：</p>
+<pre><code>Conflict(A, B) = Files(A) ∩ Files(B)
+</code></pre>
+<p>实际开发完成后，再通过 Git Diff 获取真实修改文件：</p>
+<pre><code>Expected Changes
+       |
+       v
+Agent Development
+       |
+       v
+Actual Git Diff
+       |
+       v
+Compare Expected vs Actual
+       |
+       v
+Path Overlap Detection
+</code></pre>
+<p>注意：文件没有重叠不代表没有语义冲突，因此仍然需要集成测试。</p>
+<h1><strong>7. 开发与集成：从隔离分支到合并、测试与验收</strong></h1>
+<p>这是我们讨论后倾向采用的默认模式。</p>
+<pre><code>                 Feature / Task
+                        |
+           +------------+------------+
+           |            |            |
+           v            v            v
+        Agent A      Agent B      Agent C
+           |            |            |
+           v            v            v
+       Worktree A   Worktree B   Worktree C
+           |            |            |
+           v            v            v
+        Branch A     Branch B     Branch C
+           |            |            |
+           v            v            v
+       Unit Test    Unit Test    Unit Test
+           |            |            |
+           v            v            v
+      Contract Test Contract Test Contract Test
+           |            |            |
+           +------------+------------+
+                        |
+                        v
+                Integration Manager
+                        |
+                        v
+                 Unified Merge
+                        |
+                        v
+                Integration Testing
+                        |
+                        v
+                   Verification
+</code></pre>
+<p>关键区别：</p>
+<ul>
+<li>Agent 开发期间不需要频繁合并。</li>
+<li>每个 Agent 独立测试。</li>
+<li>使用 Contract Test 提前验证兼容性。</li>
+<li>最后集中合并。</li>
+<li>通过 Integration Test 发现组合问题。</li>
+</ul>
+<h1><strong>8. 反馈支线：发现拆分问题后修正 Feature 并生成新版本</strong></h1>
+<p>不重新生成整个 DAG，只修改受到影响的 Feature，并根据其执行状态决定修正方式。</p>
+<ul>
+<li>变更是否影响原 Feature 的目标和验收标准？</li>
+<li>原 Feature 是否已经开始执行？</li>
+<li>新需求是否依赖原 Feature 的产出？</li>
+<li>如果不处理变更，原 Feature 是否仍然有独立交付价值？</li>
+</ul>
+<h2><strong>8.1 影响分析：按执行状态选择修正方式</strong></h2>
+<pre><code>             Feature DAG V1
+                   |
+                   v
+              Development
+                   |
+                   v
+             Discover Issue
+                   |
+                   v
+              Impact Analysis
+                   |
+                   v
+            Check Feature Status
+                   |
+            +------+------+
+            |             |
+            v             v
+        Not Started   In Progress /
+                       Completed
+            |             |
+            v             v
+      Modify Existing   Create New
+         Feature       Correction Feature
+            |             |
+            +------+------+
+                   |
+                   v
+            Update Feature DAG
+                   |
+                   v
+          Revalidate Affected Nodes
+                   |
+                   v
+             Plan Versioning
+                   |
+                   v
+                Continue
+</code></pre>
+<h2><strong>8.2 计划版本：保留旧版并记录局部变更</strong></h2>
+<p>保留历史版本，不覆盖已开始执行的 Feature。</p>
+<pre><code>Plan V1
+   |
+   +--&gt; Feature A
+   +--&gt; Feature B
+   +--&gt; Feature C
+
+       Discover Issue
+              |
+              v
+
+Plan V2
+   |
+   +--&gt; Feature A (Unchanged)
+   +--&gt; Feature B (Updated, if Not Started)
+   +--&gt; Feature C (Unchanged)
+   +--&gt; Feature D (New Correction, if In Progress / Completed)
+</code></pre>
+<h2><strong>8.3 更新约束：保留执行基线并重新验证受影响节点</strong></h2>
+<ul>
+<li><strong>Not Started</strong>：直接修改原 Feature。</li>
+<li><strong>In Progress / Completed</strong>：新增 Revision / Hotfix / Follow-up Feature，不覆盖原 Feature。</li>
+<li>只调整受影响的 DAG 节点和依赖关系。</li>
+<li>新增修正 Feature 记录 <code>origin_feature_id</code>，但只有存在实际执行依赖时才建立 DAG 依赖边。</li>
+<li>每次修改生成新的 Plan Version，并重新验证受影响的节点。</li>
+</ul>
+<p><strong>核心原则：Feature 一旦进入 In Progress，就建立了执行基线。后续修正通过新增 Feature 实现，而不是覆盖已有执行记录。</strong>（如果原本是应该融合到某个 feature 的，被迫拆分出新 feature 的，那一定需要基于上一个 feature 的执行分支进行后续的任务，最终都执行完成后自动合并成一个 feature）</p>
+<h1><strong>9. 设计决策汇总</strong></h1>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">设计问题</th>
+<th style="text-align:left">最终决策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">Feature 怎么拆？</td>
+<td style="text-align:left">Vertical Slice / Business Capability 优先</td>
+</tr>
+<tr>
+<td style="text-align:left">拆分是否要求确定性？</td>
+<td style="text-align:left">不要求唯一结果，但要求完备性（拼起来是完整的，覆盖率 100%）</td>
+</tr>
+<tr>
+<td style="text-align:left">拆分出错怎么办？</td>
+<td style="text-align:left">局部修正、版本化、影响分析</td>
+</tr>
+<tr>
+<td style="text-align:left">是否需要 Code Ownership Map？</td>
+<td style="text-align:left">MVP 不需要（后续引入 code graph Diff，提升 feature 独立性）</td>
+</tr>
+<tr>
+<td style="text-align:left">如何检测代码冲突？</td>
+<td style="text-align:left">MVP 暂不检测，直接按照 DAG merge（B-&gt;A）</td>
+</tr>
+<tr>
+<td style="text-align:left">是否关联完整的 figma？</td>
+<td style="text-align:left">MVP 启发式，暂不关联全部（后续关联完整的，使得 feature 更加完备）</td>
+</tr>
+<tr>
+<td style="text-align:left">是否需要 Task DAG？</td>
+<td style="text-align:left">MVP 暂不做（后续关联完整 Figma 后考虑做）</td>
+</tr>
+<tr>
+<td style="text-align:left">Feature 内怎么执行？</td>
+<td style="text-align:left">Execution Plan，复杂时局部多 Agent</td>
+</tr>
+<tr>
+<td style="text-align:left">是否频繁 Merge？</td>
+<td style="text-align:left">默认 Delayed Merge （后续引入渐进式子图 merge ，提升 merge 效率）</td>
+</tr>
+<tr>
+<td style="text-align:left">如何保证最终质量？</td>
+<td style="text-align:left">Integration Tests + Independent Verifier</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>整个设计最重要的三个结构是：</strong></td>
+<td style="text-align:left"></td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li><strong>Feature DAG</strong>：解决做什么、先做什么。</li>
+<li><strong>Execution Plan</strong>：解决一个 Feature 怎么做、谁来做。</li>
+<li><strong>Integration Pipeline</strong>：解决独立成果怎么组合，以及组合后是否正确。</li>
+</ol>
+</article></main></div>
+  <script type="module" crossorigin src="/assets/index-Bocl9yFf.js"></script>
+</body>
+</html>

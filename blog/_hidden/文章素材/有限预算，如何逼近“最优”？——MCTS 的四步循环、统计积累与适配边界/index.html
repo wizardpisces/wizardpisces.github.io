@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>有限预算，如何逼近“最优”？——MCTS 的四步循环、统计积累与适配边界 | LZ AI NOTE</title>
+  <meta name="description" content="&lt;! 写作锚点 读者收获：理解 MCTS 怎样利用搜索统计分配有限计算，以及原稿提出的可靠性边界和任务适配条件。 核心判断：四步循环积累并修正搜索统计，让后续模拟利用此前结果，逐步调整候选动作的排序。 如何推进：沿 A、B、C 三个动作，依次解释四步循环、100 次模拟的数字变化、可靠性边界与任务适配条件。 有限预算，如何逼近“最优”？——MCTS 的四步…">
+  <meta name="author" content="LZ">
+  <meta name="DC.title" content="有限预算，如何逼近“最优”？——MCTS 的四步循环、统计积累与适配边界">
+  <meta name="DC.creator" content="LZ">
+  <meta name="DC.date" content="2026-10-30">
+  <meta name="DC.identifier" content="https://wizardpisces.github.io/blog/_hidden/%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E6%9C%89%E9%99%90%E9%A2%84%E7%AE%97%EF%BC%8C%E5%A6%82%E4%BD%95%E9%80%BC%E8%BF%91%E2%80%9C%E6%9C%80%E4%BC%98%E2%80%9D%EF%BC%9F%E2%80%94%E2%80%94MCTS%20%E7%9A%84%E5%9B%9B%E6%AD%A5%E5%BE%AA%E7%8E%AF%E3%80%81%E7%BB%9F%E8%AE%A1%E7%A7%AF%E7%B4%AF%E4%B8%8E%E9%80%82%E9%85%8D%E8%BE%B9%E7%95%8C">
+  <meta name="DC.publisher" content="LZ AI NOTE">
+  <meta name="DC.language" content="zh-CN">
+  <link rel="canonical" href="https://wizardpisces.github.io/blog/_hidden/%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E6%9C%89%E9%99%90%E9%A2%84%E7%AE%97%EF%BC%8C%E5%A6%82%E4%BD%95%E9%80%BC%E8%BF%91%E2%80%9C%E6%9C%80%E4%BC%98%E2%80%9D%EF%BC%9F%E2%80%94%E2%80%94MCTS%20%E7%9A%84%E5%9B%9B%E6%AD%A5%E5%BE%AA%E7%8E%AF%E3%80%81%E7%BB%9F%E8%AE%A1%E7%A7%AF%E7%B4%AF%E4%B8%8E%E9%80%82%E9%85%8D%E8%BE%B9%E7%95%8C">
+  <link rel="alternate" type="application/ld+json" href="https://wizardpisces.github.io/ai-index.json" title="LZ AI NOTE 文章索引">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="LZ AI NOTE">
+  <meta property="og:title" content="有限预算，如何逼近“最优”？——MCTS 的四步循环、统计积累与适配边界 | LZ AI NOTE">
+  <meta property="og:description" content="&lt;! 写作锚点 读者收获：理解 MCTS 怎样利用搜索统计分配有限计算，以及原稿提出的可靠性边界和任务适配条件。 核心判断：四步循环积累并修正搜索统计，让后续模拟利用此前结果，逐步调整候选动作的排序。 如何推进：沿 A、B、C 三个动作，依次解释四步循环、100 次模拟的数字变化、可靠性边界与任务适配条件。 有限预算，如何逼近“最优”？——MCTS 的四步…">
+  <meta property="og:url" content="https://wizardpisces.github.io/blog/_hidden/%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E6%9C%89%E9%99%90%E9%A2%84%E7%AE%97%EF%BC%8C%E5%A6%82%E4%BD%95%E9%80%BC%E8%BF%91%E2%80%9C%E6%9C%80%E4%BC%98%E2%80%9D%EF%BC%9F%E2%80%94%E2%80%94MCTS%20%E7%9A%84%E5%9B%9B%E6%AD%A5%E5%BE%AA%E7%8E%AF%E3%80%81%E7%BB%9F%E8%AE%A1%E7%A7%AF%E7%B4%AF%E4%B8%8E%E9%80%82%E9%85%8D%E8%BE%B9%E7%95%8C">
+  
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"有限预算，如何逼近“最优”？——MCTS 的四步循环、统计积累与适配边界","description":"\u003c! 写作锚点 读者收获：理解 MCTS 怎样利用搜索统计分配有限计算，以及原稿提出的可靠性边界和任务适配条件。 核心判断：四步循环积累并修正搜索统计，让后续模拟利用此前结果，逐步调整候选动作的排序。 如何推进：沿 A、B、C 三个动作，依次解释四步循环、100 次模拟的数字变化、可靠性边界与任务适配条件。 有限预算，如何逼近“最优”？——MCTS 的四步…","url":"https://wizardpisces.github.io/blog/_hidden/%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E6%9C%89%E9%99%90%E9%A2%84%E7%AE%97%EF%BC%8C%E5%A6%82%E4%BD%95%E9%80%BC%E8%BF%91%E2%80%9C%E6%9C%80%E4%BC%98%E2%80%9D%EF%BC%9F%E2%80%94%E2%80%94MCTS%20%E7%9A%84%E5%9B%9B%E6%AD%A5%E5%BE%AA%E7%8E%AF%E3%80%81%E7%BB%9F%E8%AE%A1%E7%A7%AF%E7%B4%AF%E4%B8%8E%E9%80%82%E9%85%8D%E8%BE%B9%E7%95%8C","mainEntityOfPage":"https://wizardpisces.github.io/blog/_hidden/%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E6%9C%89%E9%99%90%E9%A2%84%E7%AE%97%EF%BC%8C%E5%A6%82%E4%BD%95%E9%80%BC%E8%BF%91%E2%80%9C%E6%9C%80%E4%BC%98%E2%80%9D%EF%BC%9F%E2%80%94%E2%80%94MCTS%20%E7%9A%84%E5%9B%9B%E6%AD%A5%E5%BE%AA%E7%8E%AF%E3%80%81%E7%BB%9F%E8%AE%A1%E7%A7%AF%E7%B4%AF%E4%B8%8E%E9%80%82%E9%85%8D%E8%BE%B9%E7%95%8C","dateModified":"2026-10-30","inLanguage":"zh-CN","isAccessibleForFree":true,"author":{"@type":"Person","name":"LZ","url":"https://wizardpisces.github.io/blog/Introduction"},"publisher":{"@type":"Organization","name":"LZ AI NOTE","url":"https://wizardpisces.github.io"},"copyrightHolder":{"@type":"Organization","name":"LZ AI NOTE"},"creditText":"引用：有限预算，如何逼近“最优”？——MCTS 的四步循环、统计积累与适配边界，LZ AI NOTE，https://wizardpisces.github.io/blog/_hidden/%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E6%9C%89%E9%99%90%E9%A2%84%E7%AE%97%EF%BC%8C%E5%A6%82%E4%BD%95%E9%80%BC%E8%BF%91%E2%80%9C%E6%9C%80%E4%BC%98%E2%80%9D%EF%BC%9F%E2%80%94%E2%80%94MCTS%20%E7%9A%84%E5%9B%9B%E6%AD%A5%E5%BE%AA%E7%8E%AF%E3%80%81%E7%BB%9F%E8%AE%A1%E7%A7%AF%E7%B4%AF%E4%B8%8E%E9%80%82%E9%85%8D%E8%BE%B9%E7%95%8C","about":["_hidden","文章素材"]}</script>
+</head>
+<body>
+  <div id="app"><main><article><p>LZ AI NOTE · AI 公众号与知识站</p><h1>有限预算，如何逼近“最优”？——MCTS 的四步循环、统计积累与适配边界</h1><!-- 写作锚点
+读者收获：理解 MCTS 怎样利用搜索统计分配有限计算，以及原稿提出的可靠性边界和任务适配条件。
+核心判断：四步循环积累并修正搜索统计，让后续模拟利用此前结果，逐步调整候选动作的排序。
+如何推进：沿 A、B、C 三个动作，依次解释四步循环、100 次模拟的数字变化、可靠性边界与任务适配条件。
+-->
+<h1>有限预算，如何逼近“最优”？——MCTS 的四步循环、统计积累与适配边界</h1>
+<p><a href="./AlphaZero%20%E5%B7%B2%E7%BB%8F%E5%AD%A6%E4%BC%9A%E4%B8%8B%E6%A3%8B%E4%BA%86%EF%BC%8C%E4%B8%BA%E4%BB%80%E4%B9%88%E8%90%BD%E5%AD%90%E5%89%8D%E8%BF%98%E8%A6%81%E5%86%8D%E7%AE%97%E4%B8%80%E9%81%8D%EF%BC%9F.md">上一篇</a>回答了“训练教过了，推理为什么还要搜”：训练把经验压进参数，推理为当前局面追加计算。但还有一个更底层的问题：</p>
+<blockquote>
+<p>搜索空间大到无法穷举，MCTS 只做有限次模拟，凭什么能给出<strong>比较可靠</strong>的决策？它到底在多大程度上逼近“最优”？以及再往前，它到底适配怎样的任务？</p>
+</blockquote>
+<h2>一、先厘清：MCTS 逼近的不是“最优解”，是“更可靠的排序”</h2>
+<p>很多人把 MCTS 理解成“在无限空间里找最优解”。更准确的说法是：</p>
+<blockquote>
+<p><strong>MCTS 用有限次随机采样，估计每个候选动作“值得被选”的程度，并把有限的计算，动态分配给最不确定、最可能翻盘的分支。</strong></p>
+</blockquote>
+<p>它输出的是给定预算下统计上更可靠的候选动作排序，而非理论最优解。这个“动态分配”具体怎么发生，要看四步循环。</p>
+<p>沿用前两篇的设定：面对一个局面，候选动作 A、B、C，给 MCTS 一笔有限预算——100 次模拟。</p>
+<h2>二、四步循环：统计量如何流动</h2>
+<p>每次模拟都走一遍这四步，统计量在循环里不断被修正，下一次选择就基于修正后的统计量。</p>
+<h3>① 选择：用 UCT 决定“往哪走”</h3>
+<p>从根节点往下，每个子节点按 UCT 打分，选分数最高的，一路走到叶子：</p>
+<pre><code class="language-text">UCT = 平均价值 Q  +  C × √( ln(父节点访问次数) / 该节点访问次数 )
+      └────┬────┘     └──────────────────┬──────────────────┘
+        利用项：                           探索项：
+      “你过去表现多好”                  “你被试得太少，该给你机会”
+</code></pre>
+<ul>
+<li><strong>利用项</strong>：平均价值高的动作，继续深挖。</li>
+<li><strong>探索项</strong>：访问次数少的动作，分母小、这一项大，强制再试。</li>
+<li><strong>C 控制权重</strong>：C 大更爱探索，C 小更爱守成。</li>
+</ul>
+<p><strong>探索项为什么长这样？</strong> 一条路被访问得越多，我们对它越清楚，就越不该再额外奖励它。分母是访问次数，试得越多奖励越小；分子取 ln(父节点访问次数)，总次数增长时奖励缓慢增长，避免总次数一多就压死探索。<strong>胜率决定往哪深挖，访问次数决定该不该换条路，ln 让节奏别太激进。</strong></p>
+<p>这一步决定了本次模拟把样本花在哪条路上。</p>
+<h3>② 扩展：加一个新节点</h3>
+<p>走到叶子后，给它加一个新子节点，访问次数初始为 0。这个新节点的探索项极大，下次几乎必被选中，搜索由此进入新的分支。</p>
+<h3>③ 模拟：产生一个样本</h3>
+<p>从新节点随机或按快速策略跑到底，得到结果：赢 = 1 / 输 = 0，或测试通过率、局面价值估计。这次模拟就产生了一个带信息的样本。</p>
+<h3>④ 回溯：修正整条路径</h3>
+<p>沿刚才走过的整条路径，把每个节点的“访问次数 +1”“赢的次数 + 这个结果”，重算平均价值。</p>
+<p><strong>一次模拟的结果，会修正整条路径上所有决策的统计评价。</strong> 下一次选择时，这些节点的 UCT 分数全都变了。</p>
+<pre><code class="language-text">                    [根节点]
+                   /    |    \
+              [A]      [B]      [C]
+            访问50    访问3     访问40
+                         ↑
+                  下次优先再试 B
+        （一次模拟的结果沿路径回传，
+          三个节点的访问次数同时 +1，
+          胜率按结果修正）
+</code></pre>
+<p>四步合起来，100 次模拟就成了<strong>100 次相互修正的抽样</strong>。某动作真好，会在更多模拟中被选中，平均价值被反复确认；某动作只是先验高但实际差，平均价值随访问增加而下降，探索项也随之衰减，计算自然流走。</p>
+<p>这就是“有限预算逼近可靠排序”的机制来源：大数定律在起作用，四步循环则让采样真正“相互修正”。</p>
+<h2>三、把循环套进数字例子：100 次模拟如何改变判断</h2>
+<h3>① 搜索前：网络先验给方向</h3>
+<pre><code class="language-text">当前局面 → 神经网络（一次前向）→ A：60%，B：30%，C：10%
+</code></pre>
+<p>先验只表示“模型倾向选谁”，不表示“选谁有 60% 胜率”。它是一次快速估计，可能漏掉战术细节。</p>
+<h3>② 循环跑完：统计量变了</h3>
+<p>100 次模拟后，得到下面这组示意数字：</p>
+<pre><code class="language-text">       先验 P    访问次数    平均价值 Q
+A：     60%        20 次       +0.10
+B：     30%        70 次       +0.55
+C：     10%        10 次       +0.05
+</code></pre>
+<p>访问次数占比即“搜索策略”：</p>
+<pre><code class="language-text">        先验 → 搜索策略
+A：     60%  →  20%
+B：     30%  →  70%
+C：     10%  →  10%
+</code></pre>
+<p><strong>搜索把 B 从“第二选择”推到了“第一选择”。</strong> 这个改变来自四步循环：B 先验虽低，但循环中它被反复选中，探索项大，每次模拟回传的平均价值都支持它，于是访问次数和平均价值一起上升，最终在 UCT 排序中胜出。A 则相反：先验高，先被关注，但回传的价值不理想，平均价值下降，计算被探索项让给 B。</p>
+<h3>③ 为什么访问次数能变成训练目标</h3>
+<p>搜索结果要当训练目标用，上一篇已经讲过：网络原本认为 A 最好，搜索更支持 B，就用交叉熵损失推动网络输出靠近 20% / 70% / 10% 这组搜索策略。一轮轮迭代后，新网络对 B 的先验提高，下一轮 MCTS 从更好的先验开始搜索，循环继续。</p>
+<h2>四、“逼近”的边界：循环能修什么，修不了什么</h2>
+<p>四步循环很有效，但它的可靠性有明确上限，这些上限都来自循环的组成部件。</p>
+<p><strong>① 它修不了价值网络的系统偏差。</strong> 模拟结束时的价值估计来自价值网络。如果价值网络系统性地高估某类局面，循环无论跑多少次，都只是稳定收敛到一个有偏的估计。<strong>采样能消随机误差，消不掉评估函数的系统偏差。</strong></p>
+<p><strong>② 它依赖统计量能否积累。</strong> UCT 两项都依赖平均价值和访问次数，这要求不同模拟反复经过同一批节点。如果每次尝试都走全新路径，每个节点只访问一两次，平均价值就是 0/1 噪声，探索项永远很大，循环退化成昂贵版的随机试错。四步还在跑，但统计量攒不起来，逼近失效。</p>
+<p><strong>③ 它受预算边际收益递减限制。</strong> 早期模拟纠正明显错误的先验，收益大；后期在几个接近的候选间反复确认，收益小。预算再大，也突破不了①的上限。</p>
+<pre><code class="language-text">可靠性上限 1：价值网络偏差     → 采样再多也消不掉
+可靠性上限 2：统计量能否积累   → 决定有限预算是否有效
+可靠性上限 3：预算边际收益     → 决定“多搜”值不值
+</code></pre>
+<p>所以 MCTS 的“可靠”是<strong>在给定预算和给定评估函数下的可靠</strong>。它在一个有偏评估函数上，用有限次可积累的采样，把候选排序做得比单次预测更可靠，而不是在无限空间里找到最优解。</p>
+<h2>五、这套机制适配什么任务</h2>
+<p>把上面的边界反过来看，就是适配特征。</p>
+<p><strong>适合：搜索空间大，但结构可复用、评估信号可积累。</strong></p>
+<ul>
+<li><strong>棋类</strong>：开局中局大量局面重复出现，某局面被访问几千次，胜率统计才有意义。AlphaZero 靠这个。</li>
+<li><strong>代码 Agent</strong>：不同修复方案共享前置决策，先改配置还是先改鉴权、先跑哪个测试，共享节点被反复评估，循环才能把计算从死路撤走。</li>
+<li><strong>路径规划</strong>：起点附近分支被不同路线反复经过，统计量收敛快。</li>
+</ul>
+<p>共同点：<strong>决策点重复出现，路径虽长但前缀共享，单次模拟对多个祖先节点都有信息价值。</strong> 路径越复杂、组合越多，穷举越不可行，而共享结构让统计复用越划算。这正是 MCTS 的主场。</p>
+<p><strong>不适合：每次尝试都走全新路径，统计量无法积累。</strong></p>
+<ul>
+<li>一次性、不可重来的决策，例如只能提交一次的方案、真实世界代价极高的动作；</li>
+<li>每次状态都截然不同的开放式生成任务；</li>
+<li>模拟本身极贵、访问次数上不去的任务。</li>
+</ul>
+<p><strong>判断问句：我的这些尝试，会不会反复回到同一批决策点上？</strong> 会，就值得上 MCTS；不会，就别上。</p>
+<h2>六、回到开头的问题</h2>
+<blockquote>
+<p>MCTS 如何在无限空间里得到有限的、比较可靠的最优解？</p>
+</blockquote>
+<p>三层回答：</p>
+<ol>
+<li><strong>它不找最优解，它做排序。</strong> 四步循环让有限次模拟相互修正，把候选动作的相对优先级做得比单次预测更可靠。</li>
+<li><strong>它靠 UCT 把预算花在刀刃上。</strong> 利用项深挖已验证的好分支，探索项强制照顾试得少的分支，循环里的统计量流动让计算动态流向最不确定的地方。</li>
+<li><strong>它的可靠性有明确上限。</strong> 采样消随机误差、消不掉价值网络偏差；统计能否积累取决于任务是否有可复用的共享结构；预算收益边际递减。</li>
+</ol>
+<p>MCTS 的定位是在有限计算下，把评估函数的方向感转化为更可靠决策的一套采样机制。四步循环让每次模拟的结果参与下一次选择，让统计量攒得起来，让“有限”有机会逼近“可靠”。离开可复用、可积累这两个前提，循环虽然还在运行，却无法积累有效信息。</p>
+</article></main></div>
+  <script type="module" crossorigin src="/assets/index-Bocl9yFf.js"></script>
+</body>
+</html>

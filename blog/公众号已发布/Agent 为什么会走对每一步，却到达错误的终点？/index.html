@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <title>Agent 为什么会走对每一步，却到达错误的终点？ | LZ AI NOTE</title>
+  <meta name="description" content="Agent 为什么会走对每一步，却到达错误的终点？ 你让一个旅行 Agent 从杭州、苏州、宁波里选个周末目的地，条件很清楚： 降雨概率不能超过 20%，往返车票不能超过 300 元。如果都不满足，就建议我延期。 Agent 最后查到： 三个城市都不合格，答案应该是延期。 Agent 却推荐了杭州：票价最便宜，下雨带伞就行。 奇怪的是，检查它的执行过程，天…">
+  <meta name="author" content="LZ">
+  <meta name="DC.title" content="Agent 为什么会走对每一步，却到达错误的终点？">
+  <meta name="DC.creator" content="LZ">
+  <meta name="DC.date" content="2026-09-11">
+  <meta name="DC.identifier" content="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/Agent%20%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E8%B5%B0%E5%AF%B9%E6%AF%8F%E4%B8%80%E6%AD%A5%EF%BC%8C%E5%8D%B4%E5%88%B0%E8%BE%BE%E9%94%99%E8%AF%AF%E7%9A%84%E7%BB%88%E7%82%B9%EF%BC%9F">
+  <meta name="DC.publisher" content="LZ AI NOTE">
+  <meta name="DC.language" content="zh-CN">
+  <link rel="canonical" href="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/Agent%20%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E8%B5%B0%E5%AF%B9%E6%AF%8F%E4%B8%80%E6%AD%A5%EF%BC%8C%E5%8D%B4%E5%88%B0%E8%BE%BE%E9%94%99%E8%AF%AF%E7%9A%84%E7%BB%88%E7%82%B9%EF%BC%9F">
+  <link rel="alternate" type="application/ld+json" href="https://wizardpisces.github.io/ai-index.json" title="LZ AI NOTE 文章索引">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="LZ AI NOTE">
+  <meta property="og:title" content="Agent 为什么会走对每一步，却到达错误的终点？ | LZ AI NOTE">
+  <meta property="og:description" content="Agent 为什么会走对每一步，却到达错误的终点？ 你让一个旅行 Agent 从杭州、苏州、宁波里选个周末目的地，条件很清楚： 降雨概率不能超过 20%，往返车票不能超过 300 元。如果都不满足，就建议我延期。 Agent 最后查到： 三个城市都不合格，答案应该是延期。 Agent 却推荐了杭州：票价最便宜，下雨带伞就行。 奇怪的是，检查它的执行过程，天…">
+  <meta property="og:url" content="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/Agent%20%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E8%B5%B0%E5%AF%B9%E6%AF%8F%E4%B8%80%E6%AD%A5%EF%BC%8C%E5%8D%B4%E5%88%B0%E8%BE%BE%E9%94%99%E8%AF%AF%E7%9A%84%E7%BB%88%E7%82%B9%EF%BC%9F">
+  
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Agent 为什么会走对每一步，却到达错误的终点？","description":"Agent 为什么会走对每一步，却到达错误的终点？ 你让一个旅行 Agent 从杭州、苏州、宁波里选个周末目的地，条件很清楚： 降雨概率不能超过 20%，往返车票不能超过 300 元。如果都不满足，就建议我延期。 Agent 最后查到： 三个城市都不合格，答案应该是延期。 Agent 却推荐了杭州：票价最便宜，下雨带伞就行。 奇怪的是，检查它的执行过程，天…","url":"https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/Agent%20%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E8%B5%B0%E5%AF%B9%E6%AF%8F%E4%B8%80%E6%AD%A5%EF%BC%8C%E5%8D%B4%E5%88%B0%E8%BE%BE%E9%94%99%E8%AF%AF%E7%9A%84%E7%BB%88%E7%82%B9%EF%BC%9F","mainEntityOfPage":"https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/Agent%20%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E8%B5%B0%E5%AF%B9%E6%AF%8F%E4%B8%80%E6%AD%A5%EF%BC%8C%E5%8D%B4%E5%88%B0%E8%BE%BE%E9%94%99%E8%AF%AF%E7%9A%84%E7%BB%88%E7%82%B9%EF%BC%9F","dateModified":"2026-09-11","inLanguage":"zh-CN","isAccessibleForFree":true,"author":{"@type":"Person","name":"LZ","url":"https://wizardpisces.github.io/blog/Introduction"},"publisher":{"@type":"Organization","name":"LZ AI NOTE","url":"https://wizardpisces.github.io"},"copyrightHolder":{"@type":"Organization","name":"LZ AI NOTE"},"creditText":"引用：Agent 为什么会走对每一步，却到达错误的终点？，LZ AI NOTE，https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/Agent%20%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E8%B5%B0%E5%AF%B9%E6%AF%8F%E4%B8%80%E6%AD%A5%EF%BC%8C%E5%8D%B4%E5%88%B0%E8%BE%BE%E9%94%99%E8%AF%AF%E7%9A%84%E7%BB%88%E7%82%B9%EF%BC%9F","about":["公众号已发布"]}</script>
+</head>
+<body>
+  <div id="app"><main><article><p>LZ AI NOTE · AI 公众号与知识站</p><h1>Agent 为什么会走对每一步，却到达错误的终点？</h1><h1>Agent 为什么会走对每一步，却到达错误的终点？</h1>
+<p>你让一个旅行 Agent 从杭州、苏州、宁波里选个周末目的地，条件很清楚：</p>
+<blockquote>
+<p>降雨概率不能超过 20%，往返车票不能超过 300 元。如果都不满足，就建议我延期。</p>
+</blockquote>
+<p>Agent 最后查到：</p>
+<pre><code class="language-text">杭州：降雨概率 60%，往返 180 元
+苏州：降雨概率 10%，往返 360 元
+宁波：降雨概率 40%，往返 260 元
+</code></pre>
+<p>三个城市都不合格，答案应该是延期。</p>
+<p>Agent 却推荐了杭州：票价最便宜，下雨带伞就行。</p>
+<p>奇怪的是，检查它的执行过程，天气没查错，票价没算错，排序也没错。每一步单独拿出来都说得通，最后的答案却违背了用户要求。</p>
+<p>它到底在哪一步走偏了？</p>
+<h2>接口超时后，终点被悄悄换了</h2>
+<p>一开始，Agent 的计划没有问题：</p>
+<pre><code class="language-text">查询三个城市的天气和票价
+        ↓
+找出同时满足两个条件的城市
+        ↓
+有就推荐，没有就建议延期
+</code></pre>
+<p>执行到一半，苏州的票价接口超时了。</p>
+<p>这时杭州和宁波已经因为天气被排除，苏州天气合格，票价却还不知道。Agent 不能直接给答案，只能重试。</p>
+<p>于是它重新整理了剩下的步骤：</p>
+<pre><code class="language-text">重试苏州票价
+        ↓
+汇总三个城市
+        ↓
+推荐综合最优的城市
+</code></pre>
+<p>乍看很顺。重试、汇总、推荐，每一步都合理。</p>
+<p>真正的问题藏在最后六个字里：<strong>推荐综合最优。</strong></p>
+<p>用户原本说的是：没有城市同时满足条件，就延期。</p>
+<p>新的计划却变成：不管是否满足条件，都挑一个相对最好的。</p>
+<p>Agent 没有走错路。它是在改路时，顺手换了终点。</p>
+<h2>每一步正确，不代表整件事正确</h2>
+<p>很多 Agent 系统会检查工具有没有调用成功、参数有没有填对、计划里的步骤有没有完成。</p>
+<p>这些检查只能证明：Agent 完成了自己当前的计划。</p>
+<p>但计划是可以改的。接口超时、搜索无结果、工具返回新信息，都可能触发重规划。如果“接下来怎么做”和“做到什么才算完成”写在同一份计划里，Agent 改步骤时，也可能把用户的要求一起改掉。</p>
+<p>在这个例子里，始终不能变化的其实只有三件事：</p>
+<pre><code class="language-text">雨量必须合格
+票价必须合格
+没有合格城市就延期
+</code></pre>
+<p>至于先查天气还是先查车票、失败后重试几次，都可以调整。</p>
+<p>工程上通常会把这两类信息分开：把可调整的路线叫 Plan，把不能擅自改变的完成条件叫 Goal。名字并不重要，重要的是别让它们跟着同一次重规划一起被覆盖。</p>
+<h2>改计划时，先拿原要求对一遍</h2>
+<p>只把 Goal 保存下来还不够。它必须真的参与检查。</p>
+<p>这个旅行 Agent 每次生成新计划后，都应该问一句：新计划还保留了天气、预算和“无解就延期”吗？准备回答用户之前，再问一次：现在的结果真的满足这些条件吗？</p>
+<p>这样一来，“推荐综合最优的城市”就过不了第一道检查。即便它漏了过去，杭州也过不了最后一道检查。</p>
+<p>当苏州票价重试成功，得到 360 元以后，系统会回到原来的完成条件：</p>
+<pre><code class="language-text">杭州：天气不合格
+苏州：票价不合格
+宁波：天气不合格
+        ↓
+没有合格城市
+        ↓
+建议延期
+</code></pre>
+<p>天气数据没变，票价数据没变，模型也不一定需要变。系统只是守住了一件事：可以重新规划怎么走，但不能重新定义什么叫到达。</p>
+<p>所以，看到 Agent 的每一步都显示成功，先别急着相信最终答案。它可能确实走对了每一步，只是那些步骤，早已不再通向你要的终点。</p>
+<p><em>LZ AI Note｜记录现象，追问本质。复杂的事情，简单说。</em></p>
+</article></main></div>
+  <script type="module" crossorigin src="/assets/index-Bocl9yFf.js"></script>
+</body>
+</html>

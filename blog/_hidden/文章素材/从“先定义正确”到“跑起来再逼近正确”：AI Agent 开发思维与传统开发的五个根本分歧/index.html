@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>从“先定义正确”到“跑起来再逼近正确”：AI Agent 开发思维与传统开发的五个根本分歧 | LZ AI NOTE</title>
+  <meta name="description" content="&lt;! 写作锚点 读者收获：理解 Agent 开发为何需要围绕运行记录、评估和反馈组织迭代，并能据此调整验收方式、调试方法和团队分工。 核心判断：Agent 把部分运行时决策交给模型，开发者需要在预先定义的目标与边界下，用执行证据持续修正判断，逐步逼近可靠行为。 如何推进：从上线后难以复现的失败切入，依次讨论正确性、先验、带不确定性的决策、决策链调试和人的职…">
+  <meta name="author" content="LZ">
+  <meta name="DC.title" content="从“先定义正确”到“跑起来再逼近正确”：AI Agent 开发思维与传统开发的五个根本分歧">
+  <meta name="DC.creator" content="LZ">
+  <meta name="DC.date" content="2026-10-20">
+  <meta name="DC.identifier" content="https://wizardpisces.github.io/blog/_hidden/%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E4%BB%8E%E2%80%9C%E5%85%88%E5%AE%9A%E4%B9%89%E6%AD%A3%E7%A1%AE%E2%80%9D%E5%88%B0%E2%80%9C%E8%B7%91%E8%B5%B7%E6%9D%A5%E5%86%8D%E9%80%BC%E8%BF%91%E6%AD%A3%E7%A1%AE%E2%80%9D%EF%BC%9AAI%20Agent%20%E5%BC%80%E5%8F%91%E6%80%9D%E7%BB%B4%E4%B8%8E%E4%BC%A0%E7%BB%9F%E5%BC%80%E5%8F%91%E7%9A%84%E4%BA%94%E4%B8%AA%E6%A0%B9%E6%9C%AC%E5%88%86%E6%AD%A7">
+  <meta name="DC.publisher" content="LZ AI NOTE">
+  <meta name="DC.language" content="zh-CN">
+  <link rel="canonical" href="https://wizardpisces.github.io/blog/_hidden/%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E4%BB%8E%E2%80%9C%E5%85%88%E5%AE%9A%E4%B9%89%E6%AD%A3%E7%A1%AE%E2%80%9D%E5%88%B0%E2%80%9C%E8%B7%91%E8%B5%B7%E6%9D%A5%E5%86%8D%E9%80%BC%E8%BF%91%E6%AD%A3%E7%A1%AE%E2%80%9D%EF%BC%9AAI%20Agent%20%E5%BC%80%E5%8F%91%E6%80%9D%E7%BB%B4%E4%B8%8E%E4%BC%A0%E7%BB%9F%E5%BC%80%E5%8F%91%E7%9A%84%E4%BA%94%E4%B8%AA%E6%A0%B9%E6%9C%AC%E5%88%86%E6%AD%A7">
+  <link rel="alternate" type="application/ld+json" href="https://wizardpisces.github.io/ai-index.json" title="LZ AI NOTE 文章索引">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="LZ AI NOTE">
+  <meta property="og:title" content="从“先定义正确”到“跑起来再逼近正确”：AI Agent 开发思维与传统开发的五个根本分歧 | LZ AI NOTE">
+  <meta property="og:description" content="&lt;! 写作锚点 读者收获：理解 Agent 开发为何需要围绕运行记录、评估和反馈组织迭代，并能据此调整验收方式、调试方法和团队分工。 核心判断：Agent 把部分运行时决策交给模型，开发者需要在预先定义的目标与边界下，用执行证据持续修正判断，逐步逼近可靠行为。 如何推进：从上线后难以复现的失败切入，依次讨论正确性、先验、带不确定性的决策、决策链调试和人的职…">
+  <meta property="og:url" content="https://wizardpisces.github.io/blog/_hidden/%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E4%BB%8E%E2%80%9C%E5%85%88%E5%AE%9A%E4%B9%89%E6%AD%A3%E7%A1%AE%E2%80%9D%E5%88%B0%E2%80%9C%E8%B7%91%E8%B5%B7%E6%9D%A5%E5%86%8D%E9%80%BC%E8%BF%91%E6%AD%A3%E7%A1%AE%E2%80%9D%EF%BC%9AAI%20Agent%20%E5%BC%80%E5%8F%91%E6%80%9D%E7%BB%B4%E4%B8%8E%E4%BC%A0%E7%BB%9F%E5%BC%80%E5%8F%91%E7%9A%84%E4%BA%94%E4%B8%AA%E6%A0%B9%E6%9C%AC%E5%88%86%E6%AD%A7">
+  
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"从“先定义正确”到“跑起来再逼近正确”：AI Agent 开发思维与传统开发的五个根本分歧","description":"\u003c! 写作锚点 读者收获：理解 Agent 开发为何需要围绕运行记录、评估和反馈组织迭代，并能据此调整验收方式、调试方法和团队分工。 核心判断：Agent 把部分运行时决策交给模型，开发者需要在预先定义的目标与边界下，用执行证据持续修正判断，逐步逼近可靠行为。 如何推进：从上线后难以复现的失败切入，依次讨论正确性、先验、带不确定性的决策、决策链调试和人的职…","url":"https://wizardpisces.github.io/blog/_hidden/%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E4%BB%8E%E2%80%9C%E5%85%88%E5%AE%9A%E4%B9%89%E6%AD%A3%E7%A1%AE%E2%80%9D%E5%88%B0%E2%80%9C%E8%B7%91%E8%B5%B7%E6%9D%A5%E5%86%8D%E9%80%BC%E8%BF%91%E6%AD%A3%E7%A1%AE%E2%80%9D%EF%BC%9AAI%20Agent%20%E5%BC%80%E5%8F%91%E6%80%9D%E7%BB%B4%E4%B8%8E%E4%BC%A0%E7%BB%9F%E5%BC%80%E5%8F%91%E7%9A%84%E4%BA%94%E4%B8%AA%E6%A0%B9%E6%9C%AC%E5%88%86%E6%AD%A7","mainEntityOfPage":"https://wizardpisces.github.io/blog/_hidden/%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E4%BB%8E%E2%80%9C%E5%85%88%E5%AE%9A%E4%B9%89%E6%AD%A3%E7%A1%AE%E2%80%9D%E5%88%B0%E2%80%9C%E8%B7%91%E8%B5%B7%E6%9D%A5%E5%86%8D%E9%80%BC%E8%BF%91%E6%AD%A3%E7%A1%AE%E2%80%9D%EF%BC%9AAI%20Agent%20%E5%BC%80%E5%8F%91%E6%80%9D%E7%BB%B4%E4%B8%8E%E4%BC%A0%E7%BB%9F%E5%BC%80%E5%8F%91%E7%9A%84%E4%BA%94%E4%B8%AA%E6%A0%B9%E6%9C%AC%E5%88%86%E6%AD%A7","dateModified":"2026-10-20","inLanguage":"zh-CN","isAccessibleForFree":true,"author":{"@type":"Person","name":"LZ","url":"https://wizardpisces.github.io/blog/Introduction"},"publisher":{"@type":"Organization","name":"LZ AI NOTE","url":"https://wizardpisces.github.io"},"copyrightHolder":{"@type":"Organization","name":"LZ AI NOTE"},"creditText":"引用：从“先定义正确”到“跑起来再逼近正确”：AI Agent 开发思维与传统开发的五个根本分歧，LZ AI NOTE，https://wizardpisces.github.io/blog/_hidden/%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E4%BB%8E%E2%80%9C%E5%85%88%E5%AE%9A%E4%B9%89%E6%AD%A3%E7%A1%AE%E2%80%9D%E5%88%B0%E2%80%9C%E8%B7%91%E8%B5%B7%E6%9D%A5%E5%86%8D%E9%80%BC%E8%BF%91%E6%AD%A3%E7%A1%AE%E2%80%9D%EF%BC%9AAI%20Agent%20%E5%BC%80%E5%8F%91%E6%80%9D%E7%BB%B4%E4%B8%8E%E4%BC%A0%E7%BB%9F%E5%BC%80%E5%8F%91%E7%9A%84%E4%BA%94%E4%B8%AA%E6%A0%B9%E6%9C%AC%E5%88%86%E6%AD%A7","about":["_hidden","文章素材"]}</script>
+</head>
+<body>
+  <div id="app"><main><article><p>LZ AI NOTE · AI 公众号与知识站</p><h1>从“先定义正确”到“跑起来再逼近正确”：AI Agent 开发思维与传统开发的五个根本分歧</h1><!-- 写作锚点
+读者收获：理解 Agent 开发为何需要围绕运行记录、评估和反馈组织迭代，并能据此调整验收方式、调试方法和团队分工。
+核心判断：Agent 把部分运行时决策交给模型，开发者需要在预先定义的目标与边界下，用执行证据持续修正判断，逐步逼近可靠行为。
+如何推进：从上线后难以复现的失败切入，依次讨论正确性、先验、带不确定性的决策、决策链调试和人的职责，每一节保留对应的团队建议，最后回到评估与迭代闭环。
+-->
+<h1>从“先定义正确”到“跑起来再逼近正确”：AI Agent 开发思维与传统开发的五个根本分歧</h1>
+<p>如果你带过传统软件团队，再转去做 AI Agent，大概会一直觉得别扭：需求文档写了，架构图画了，测试用例也过了，上线后却总在“看起来合理但就是错了”的地方翻车。你以为是 Bug，想定位到某一行，结果找不到那一行。错误可能是一连串概率性决策叠加出来的，连复现都难。</p>
+<p>遇到这种情况，光查实现可能还不够，两种开发方式对“怎样才能做对”的假设也有差别。传统开发习惯于“<strong>先定义正确，再实现正确</strong>”；AI Agent 开发则需要“<strong>先跑起来，用数据逼近正确，并在过程中不断校准正确的定义</strong>”。</p>
+<p>这些差别会落到验收、迭代、决策、调试和团队分工上。团队里反复出现的那句“为什么不能像以前那样做”，往往就卡在这五处。</p>
+<h2>分歧一：正确性的定义方式变了</h2>
+<p>传统开发里，正确性是<strong>契约式</strong>的。输入什么、输出什么、边界在哪、异常怎么抛，在写代码之前就该想清楚。单元测试断言确定的输入输出，通过或失败都有明确依据。对已经写明的分支来说，执行规则是确定的：你写 <code>if x &gt; 0.5</code>，程序就不会在 <code>x=0.6</code> 时随意走另一条路。</p>
+<p>AI Agent 的正确性，往往要放到<strong>一类输入的整体表现</strong>里看。同一个输入，模型可能给出措辞不同但语义等价的回答；同一个任务，Agent 可能选择不同的工具调用顺序，最终都能达成目标。更麻烦的是，它也可能在看起来正常的输出里埋着偏差：格式对了、结构对了，事实却错了。</p>
+<p>验收时，问题就从“这次对不对”，延伸到了 <strong>“对哪类输入做得对、做对的比例是多少、我们对这个比例有多大把握”</strong>。可以先用程序检查 JSON 是否合法、是否包含禁止短语，再按明确的评分标准评价回答质量，最后检查任务有没有完成。中间的评分可以让另一个模型辅助，也就是 LLM-as-judge。传统断言能直接检查前一类；回答质量和任务完成度，也需要进入 Agent 的持续评估。</p>
+<p><strong>给团队的启发</strong>：别只问“这个 Agent 对不对”，把问题问具体：在我们关心的输入上，它做对的概率是多少，置信区间多大？验收清单除了勾选框，还应有黄金数据集通过率，以及关键类别上的回归基线。</p>
+<h2>分歧二：先验不是起点，而是第一轮迭代的产出</h2>
+<p>做 Agent 时，经常要等第一版跑出来，才知道接下来该防什么、测什么。开工前能想到的判断依据，往往还不够。</p>
+<p>传统开发通常要求你先理解问题域，再写出规格。但 Agent 要理解自然语言、选择工具、做多步规划，有些行为很难靠事前讨论猜准。你不知道模型会在哪类请求上过度调用工具，也不知道上下文长到什么程度，它会开始丢掉关键约束。<strong>第一版跑出来的 trace，也就是逐步执行记录，才让这些判断有了实际依据。</strong></p>
+<p>开发流程可以沿着这条路安排：先装上追踪，记录每次执行；再从失败记录里发现问题、收集反馈、构建评估数据集，然后修复、评估、监控。这样，“感觉还行”就有了可以检查的依据：改完之后，原来的失败用例有没有通过，其他任务有没有退步？</p>
+<p>原来习惯的“需求冻结、开发、验收”，到了这里，要接上一轮又一轮的<strong>追踪、诊断、评估、修复和监控</strong>。</p>
+<p><strong>给团队的启发</strong>：第一版除了争取做对，还要能留下足够多可分析的失败样本。把 trace 和失败案例收集机制放进 MVP 的交付物，别等“基本能用了”再补。后续迭代需要的判断依据，有相当一部分得从实际运行里找。</p>
+<h2>分歧三：贝叶斯式“先猜后修”不是妥协，是信息不完备下的理性策略</h2>
+<p>“先猜后修”听起来更快，也更模糊。但在信息不完备时，先带着一个判断行动，再根据结果修正，可能比试图提前穷尽所有情况更有效。前提是，<strong>新证据真的能改变下一次决策</strong>。</p>
+<p>可以把这套思路用在 Agent 的控制层，也就是负责决定调用哪个工具、咨询哪个专家、分配多少资源的部分。设计时，不必要求 LLM 本身成为贝叶斯推断引擎，而可以让<strong>编排层</strong>记录对任务中未知因素的判断，根据交互中获得的新证据更新判断，再选择动作。</p>
+<p>贝叶斯思维在这里落到的是系统的决策逻辑。Agent 每次运行，都可能碰到这些问题：</p>
+<p>“当前信息够不够直接回答，还是该调用工具？”</p>
+<p>“这个工具返回的结果有多可信，要不要交叉验证？”</p>
+<p>“用户前后说法有矛盾，我该追问，还是按最新的来？”</p>
+<p>这些决策都带着不确定性。贝叶斯框架提供了一套语言，描述已有判断怎样随着证据改变，以及改变之后该采取什么行动。</p>
+<p><strong>给团队的启发</strong>：设计控制流时，给不确定性留出位置：置信度阈值、fallback 路径、转人工的条件。信息不足时主动追问或转人工，通常比硬给一个错误答案更有用。概率性需要被管理，不能靠要求模型“必须正确”来消除。做过的都应该深有体会，模型给的概率能有几层可信度？</p>
+<h2>分歧四：调试的对象从“代码行”变成了“决策链”</h2>
+<p>传统 Bug 的经典处理过程是：用户报告问题，开发者复现、打断点、找到出错的代码，修复后补一个回归测试。能找到稳定的复现路径，调试就有了抓手。</p>
+<p>Agent 的失败常常更难定位。一次回答不准确，可能是检索文档本身有歧义，System Prompt 的约束和工具描述冲突，模型在长上下文里漏掉了中间步骤的关键信息。你要检查的是一整条<strong>决策链</strong>，而且每次执行，这条链还可能不一样。</p>
+<p>这让可观测性在 Agent 开发里格外重要。追踪要留下输入输出，也要留下中间步骤：模型调用了什么、工具返回了什么、每一步的延迟和 token 消耗、上下文在哪个环节被截断或遗漏。只看输入和最终响应，很难判断哪个中间决策导致了失败；记录下执行步骤，才能逐步诊断，再把有代表性的失败变成评估用例和黄金数据集。</p>
+<p><strong>给团队的启发</strong>：把 trace 当作必要的调试材料。很多时候，你得先读完执行记录，才能知道该改哪儿。团队需要有人能从记录里找出反复出现的模式，分清偶发错误、工具边界问题，以及提示词和工具描述之间的语义冲突。</p>
+<h2>分歧五：人的角色从“实现者”上移为“系统的设计者与问责者”</h2>
+<p>这一条很容易被低估，却会直接影响团队怎么分工。</p>
+<p>传统开发中，工程师围绕代码工作：写它、改它、测它。到了 Agent 开发，还要设计一套让模型做事的系统：定义意图、划定约束、开放工具、制定评估标准、安排监控，以及出问题后由谁接手。代码仍然重要，只是其中一部分工作，变成了搭建让模型可靠行动的环境。</p>
+<p>把两种工作方式放在一起看：传统开发里，人写代码、人澄清需求、人做 Code Review。引入 Agent 后，最好把工作分成三类：</p>
+<ul>
+<li><strong>人对 Agent 做的事</strong>：定义意图、Schema 和白名单。</li>
+<li><strong>Agent 自己做的事</strong>：规划、调用工具、根据结果纠错。</li>
+<li><strong>人对整个人-Agent 系统做的事</strong>：灰度发布、观测、失败归因。</li>
+</ul>
+<p>混在一起看，就容易把 Agent 工程理解成“让 AI 自动写代码”。拆开之后，才能看清哪些决策交给了 Agent，哪些边界和责任仍由人来定。</p>
+<p>团队可以据此安排人与 Agent 的分工。开发者仍然要管理需求和架构，同时还要定义目标、指定约束、分解任务、委派工作、评估产出，并把多个 Agent 的贡献整合成一个能用的系统。</p>
+<p><strong>给团队的启发</strong>：讨论“Agent 能不能替代我们写代码”，还得往后问一句：交给它的那些决策，谁来定规则，谁来验收，出了问题谁负责？当一部分决策执行交给 Agent，人的工作会更多转向<strong>设计决策框架，并对结果负责</strong>。这需要判断力和系统思维，和亲自实现每个步骤的能力不同，也并不更轻松。</p>
+<h2>一句话收束</h2>
+<p>传统开发强调<strong>定义正确，然后实现它</strong>。Agent 开发还得<strong>让系统跑起来，用追踪和评估逼近正确，并在每一次失败中校准“正确”的含义</strong>。</p>
+<p>“先猜后修”“跑过才知道”，是在信息不完备时继续推进的方法。但必须有追踪、评估、监控和迭代来接住它。没有这些，模糊就会变成失控；有了这些，团队才知道哪些不确定性可以接受，哪些需要补证据、加约束，或者交还给人。</p>
+<p><em>LZ AI Note｜记录现象，追问本质。</em></p>
+</article></main></div>
+  <script type="module" crossorigin src="/assets/index-Bocl9yFf.js"></script>
+</body>
+</html>
