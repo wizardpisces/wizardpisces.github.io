@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.57.0/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/highlight.js/9.1.0/styles/github.min.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-DGCeE08o.css">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <title>压缩即智能：预测未来，本质上是在理解过去 | LZ AI NOTE</title>
+  <meta name="description" content="压缩即智能：预测未来，本质上是在理解过去 如果智能的本质是从过去的数据中寻找规律，那么 AI 究竟能不能创造未来？ 最近看了 3Blue1Brown 的一期视频：《Reinventing Entropy Compression is Intelligence Part 1》。 原本以为这又是一堂关于信息论和数据压缩的数学课，实则不然 里面有句话印象特别深刻…">
+  <meta name="author" content="LZ">
+  <meta name="DC.title" content="压缩即智能：预测未来，本质上是在理解过去">
+  <meta name="DC.creator" content="LZ">
+  <meta name="DC.date" content="2026-12-08">
+  <meta name="DC.identifier" content="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E5%8E%8B%E7%BC%A9%E5%8D%B3%E6%99%BA%E8%83%BD%EF%BC%9A%E9%A2%84%E6%B5%8B%E6%9C%AA%E6%9D%A5%EF%BC%8C%E6%9C%AC%E8%B4%A8%E4%B8%8A%E6%98%AF%E5%9C%A8%E7%90%86%E8%A7%A3%E8%BF%87%E5%8E%BB">
+  <meta name="DC.publisher" content="LZ AI NOTE">
+  <meta name="DC.language" content="zh-CN">
+  <link rel="canonical" href="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E5%8E%8B%E7%BC%A9%E5%8D%B3%E6%99%BA%E8%83%BD%EF%BC%9A%E9%A2%84%E6%B5%8B%E6%9C%AA%E6%9D%A5%EF%BC%8C%E6%9C%AC%E8%B4%A8%E4%B8%8A%E6%98%AF%E5%9C%A8%E7%90%86%E8%A7%A3%E8%BF%87%E5%8E%BB">
+  <link rel="alternate" type="application/ld+json" href="https://wizardpisces.github.io/ai-index.json" title="LZ AI NOTE 文章索引">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="LZ AI NOTE">
+  <meta property="og:title" content="压缩即智能：预测未来，本质上是在理解过去 | LZ AI NOTE">
+  <meta property="og:description" content="压缩即智能：预测未来，本质上是在理解过去 如果智能的本质是从过去的数据中寻找规律，那么 AI 究竟能不能创造未来？ 最近看了 3Blue1Brown 的一期视频：《Reinventing Entropy Compression is Intelligence Part 1》。 原本以为这又是一堂关于信息论和数据压缩的数学课，实则不然 里面有句话印象特别深刻…">
+  <meta property="og:url" content="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E5%8E%8B%E7%BC%A9%E5%8D%B3%E6%99%BA%E8%83%BD%EF%BC%9A%E9%A2%84%E6%B5%8B%E6%9C%AA%E6%9D%A5%EF%BC%8C%E6%9C%AC%E8%B4%A8%E4%B8%8A%E6%98%AF%E5%9C%A8%E7%90%86%E8%A7%A3%E8%BF%87%E5%8E%BB">
+  
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"压缩即智能：预测未来，本质上是在理解过去","description":"压缩即智能：预测未来，本质上是在理解过去 如果智能的本质是从过去的数据中寻找规律，那么 AI 究竟能不能创造未来？ 最近看了 3Blue1Brown 的一期视频：《Reinventing Entropy Compression is Intelligence Part 1》。 原本以为这又是一堂关于信息论和数据压缩的数学课，实则不然 里面有句话印象特别深刻…","url":"https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E5%8E%8B%E7%BC%A9%E5%8D%B3%E6%99%BA%E8%83%BD%EF%BC%9A%E9%A2%84%E6%B5%8B%E6%9C%AA%E6%9D%A5%EF%BC%8C%E6%9C%AC%E8%B4%A8%E4%B8%8A%E6%98%AF%E5%9C%A8%E7%90%86%E8%A7%A3%E8%BF%87%E5%8E%BB","mainEntityOfPage":"https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E5%8E%8B%E7%BC%A9%E5%8D%B3%E6%99%BA%E8%83%BD%EF%BC%9A%E9%A2%84%E6%B5%8B%E6%9C%AA%E6%9D%A5%EF%BC%8C%E6%9C%AC%E8%B4%A8%E4%B8%8A%E6%98%AF%E5%9C%A8%E7%90%86%E8%A7%A3%E8%BF%87%E5%8E%BB","dateModified":"2026-12-08","inLanguage":"zh-CN","isAccessibleForFree":true,"author":{"@type":"Person","name":"LZ","url":"https://wizardpisces.github.io/blog/Introduction"},"publisher":{"@type":"Organization","name":"LZ AI NOTE","url":"https://wizardpisces.github.io"},"copyrightHolder":{"@type":"Organization","name":"LZ AI NOTE"},"creditText":"引用：压缩即智能：预测未来，本质上是在理解过去，LZ AI NOTE，https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E5%8E%8B%E7%BC%A9%E5%8D%B3%E6%99%BA%E8%83%BD%EF%BC%9A%E9%A2%84%E6%B5%8B%E6%9C%AA%E6%9D%A5%EF%BC%8C%E6%9C%AC%E8%B4%A8%E4%B8%8A%E6%98%AF%E5%9C%A8%E7%90%86%E8%A7%A3%E8%BF%87%E5%8E%BB","about":["公众号已发布"]}</script>
+</head>
+<body>
+  <div id="app"><main><article><p>LZ AI NOTE · AI 公众号与知识站</p><h1>压缩即智能：预测未来，本质上是在理解过去</h1><h1>压缩即智能：预测未来，本质上是在理解过去</h1>
+<p><strong>如果智能的本质是从过去的数据中寻找规律，那么 AI 究竟能不能创造未来？</strong></p>
+<p>最近看了 3Blue1Brown 的一期视频：《Reinventing Entropy | Compression is Intelligence Part 1》。</p>
+<p>原本以为这又是一堂关于信息论和数据压缩的数学课，实则不然</p>
+<p>里面有句话印象特别深刻：Compression is Intelligence.</p>
+<p>压缩与智能之间，存在着一种深刻的联系。</p>
+<p>它让我重新思考：为什么人类能够从海量信息中发现规律？为什么 AI 通过预测下一个词，就可能逐渐学会语言、知识甚至推理？以及，一个从过去学习的 AI，究竟有没有能力创造未来？</p>
+<p>接下来从简单例子出发推导那句话的怎么得出的</p>
+<h2>一、信息越多，不代表你知道得越多</h2>
+<p>先想象一个场景。</p>
+<p>NASA 把一个机器人送到月球，需要通过地球向它发送移动指令。</p>
+<p>机器人只有四种动作：上、下、左、右。</p>
+<p>如果每种动作都用两个二进制位表示，那么：</p>
+<p>上：00</p>
+<p>下：01</p>
+<p>左：10</p>
+<p>右：11</p>
+<p>每次发送指令都需要 2 bit。</p>
+<p>但问题来了：假设机器人 50% 的时间向上移动，25% 的时间向下移动，剩余 25% 的时间才向左或向右移动。</p>
+<p>为什么我们还要给每种动作分配相同长度的编码？</p>
+<p>能不能让经常出现的动作使用更短的编码，让很少出现的动作使用更长的编码？</p>
+<p>例如：</p>
+<table>
+<thead>
+<tr>
+<th>动作</th>
+<th>出现概率</th>
+<th>编码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>上</td>
+<td>1/2</td>
+<td>0</td>
+</tr>
+<tr>
+<td>下</td>
+<td>1/4</td>
+<td>10</td>
+</tr>
+<tr>
+<td>左</td>
+<td>1/8</td>
+<td>110</td>
+</tr>
+<tr>
+<td>右</td>
+<td>1/8</td>
+<td>111</td>
+</tr>
+</tbody>
+</table>
+<p>这样，每次发送指令的平均成本就变成：</p>
+<p>1/2 × 1 + 1/4 × 2 + 1/8 × 3 + 1/8 × 3 = 1.75 bit。</p>
+<p>省下来的这点空间，来自四种指令出现的频率不同。</p>
+<p><strong>出现概率越高的信息，越应该使用更短的编码；出现概率越低的信息，越需要更多的编码空间。</strong></p>
+<p>这就是信息压缩的基本思想。</p>
+<p>进一步思考：如果我们能够发现数据中重复出现的模式，就不需要每次都完整记录它。</p>
+<p>比如：2、4、6、8、10、12、14、16。</p>
+<p>一种方式是把这八个数字全部保存下来。</p>
+<p>另一种方式是只保存：从 2 开始，每次增加 2，共 8 个数。</p>
+<p>第二种方式明显更简洁。但它实际上做了一件更重要的事：</p>
+<p><strong>它发现了数据背后的规律。</strong></p>
+<p>压缩并不只是减少存储空间，而是从大量信息中提取结构，找到真正值得保存的东西。</p>
+<h2>二、熵：理解信息的一个数学起点</h2>
+<p>那么，究竟什么样的信息更有价值？</p>
+<p>假设我告诉你两件事：</p>
+<p>第一，明天太阳会升起。</p>
+<p>第二，明天一颗小行星会突然撞击地球。</p>
+<p>哪条消息带来的信息更多？</p>
+<p>显然是第二条。因为它发生的概率极低，远远超出了我们的日常预期。</p>
+<p>这引出了信息论中一个非常重要的概念：Information（信息量）。</p>
+<p>香农给出的定义是：I(x) = -log₂P(x)</p>
+<p>其中，P(x) 是事件发生的概率。概率越小，算出来的数就越大。</p>
+<p><strong>一件事情越难预测，它真正发生时所包含的信息就越多。</strong></p>
+<p>例如：</p>
+<ul>
+<li>发生概率为 1/2，信息量为 1 bit。</li>
+<li>发生概率为 1/4，信息量为 2 bit。</li>
+<li>发生概率为 1/8，信息量为 3 bit。</li>
+</ul>
+<p>但是，我们通常不关心某一个孤立事件的信息量，而更关心一个信息源长期产生的信息，平均包含多少信息。</p>
+<p>这就是 Entropy（熵）。</p>
+<p>H(X) = -Σ P(x)log₂P(x)</p>
+<p>简单来说：<strong>熵衡量的是一个信息源平均包含多少不确定性，也对应着无损压缩所需的理论最低平均比特数。</strong></p>
+<p>如果一个信息源每次都产生同一个字符，那么它的熵就是 0。</p>
+<p>因为我们完全可以提前知道它会产生什么，不需要反复传输。</p>
+<p>如果一个信息源产生完全均匀、独立的随机数据，那么它的熵就很高，基本没有进一步压缩的空间。</p>
+<p>这意味着：<strong>信息的价值，不在于它有多少，而在于其中有多少是不可预测的。</strong></p>
+<h2>三、压缩的本质，是消除可预测性</h2>
+<p>先看两段容易预测的数据。</p>
+<p>假设你有一段数据：</p>
+<p>00000000000000000000</p>
+<p>你会觉得它复杂吗？显然不会。因为它太容易预测了。</p>
+<p>我们甚至不需要保存这 20 个 0，只需要记录：连续 20 个 0。</p>
+<p>再看另一段数据：</p>
+<p>01010101010101010101</p>
+<p>它同样存在明显规律（这里思考几秒钟）。因此，我们是可以进一步压缩它的。</p>
+<p>那么，如果一段数据已经被充分压缩，它应该是什么样子？</p>
+<p>在理想的信息论意义上，如果数据已经没有可利用的统计规律，那么它就会表现得像随机噪声。</p>
+<p>对于独立、均匀分布的随机比特流，任何无损编码都无法在平均意义上继续缩短它。</p>
+<p>到这一步，能省的比特已经省下来了。</p>
+<p><strong>压缩的本质，就是消除数据中的可预测性。</strong></p>
+<p>反过来：</p>
+<p><strong>预测能力越强，通常意味着可压缩的空间越大。</strong></p>
+<p>一个系统如果能够准确预测数据中接下来会发生什么，就意味着它已经发现了数据中的某些规律。</p>
+<p>编码时用上这些规律，同一段数据就能用更少的比特表示。</p>
+<h2>四、预测未来，本质上是在理解过去</h2>
+<p>这也是我认为整期视频最有启发的地方。</p>
+<p>比如你看到这样一段文字：The capital of France is …</p>
+<p>你几乎不假思索就能预测下一个词是 Paris。为什么？</p>
+<p>因为你已经掌握了大量语言知识，知道法国的首都是巴黎。</p>
+<p>再比如：I went to the supermarket to buy …</p>
+<p>你会想到 milk、bread、food 等词。</p>
+<p>这说明，语言并不是随机排列的字符。</p>
+<p>它存在语法、语义、上下文和大量隐含规律。</p>
+<p>一个优秀的语言模型，不应该只是知道每个单词出现的频率。</p>
+<p>它还需要知道：</p>
+<ul>
+<li>什么词经常一起出现？</li>
+<li>什么语境下，某个词更容易出现？</li>
+<li>一句话的语义如何影响后面的表达？</li>
+</ul>
+<p>这就是条件概率：P(下一个词 | 前面的上下文)</p>
+<p>模型越能准确预测下一个词，通常就越能用更少的比特描述这段文本。</p>
+<p>反过来说，如果一个模型能够把一段文本压缩得很好，说明它捕捉到了文本中相当多的规律。</p>
+<p>这也是现代大语言模型为什么采用 Next Token Prediction（预测下一个 Token）作为核心预训练任务的原因之一。</p>
+<p>表面上，AI 只是在猜下一个词。</p>
+<p>实际上，为了把这个词猜对，它需要不断学习语言背后的统计结构、语义关系和知识联系。</p>
+<p>因此：<strong>预测未来，本质上是在理解过去。</strong></p>
+<p>我们之所以能够预测明天的天气，是因为我们理解了过去的气象数据和物理规律。</p>
+<p>我们之所以能够预测一个市场的变化，是因为我们试图理解过去的交易行为和市场机制。</p>
+<p>预测不是凭空猜测。它是对过去经验进行建模之后，对未来可能性的推演。</p>
+<h2>五、但如果 AI 只能学习过去，它能创造未来吗？</h2>
+<p>前面说的是怎样预测接下来会发生什么。</p>
+<p>如果 AI 的智能来自过去的数据，那么它的终点是不是只能停留在过去？</p>
+<p>它能不能超越？</p>
+<p>我的理解是：<strong>过去提供规律，规律可以推导出过去没有出现过的结果。</strong></p>
+<p>举一个简单的例子。</p>
+<p>假设 AI 看到一组数字：</p>
+<p>1、2、3、4、5、6……</p>
+<p>它发现规律：每次增加 1。</p>
+<p>那么，当你问它第 100 个数字是什么，它可以预测回答 100。</p>
+<p>但它以前真的见过 100 吗？可能没有。</p>
+<p>它只是从过去的数据中发现了规律，然后把规律应用到一个从未见过的情况。</p>
+<p>这就是归纳。</p>
+<p>再进一步。假设 AI 学习了大量物理学知识，理解了：</p>
+<ul>
+<li>物体运动规律；</li>
+<li>能量守恒；</li>
+<li>电磁学；</li>
+<li>材料特性。</li>
+</ul>
+<p>那么，它能不能利用这些规律，设计一种从未存在过的新型发动机？</p>
+<p>完全有可能。</p>
+<p>它只会把过去学到的规律重新组合，探索新的可能性。（有一种说法：<strong>创新来自组合</strong>）</p>
+<p>这说明：<strong>创造未来，不是摆脱过去，而是找到过去尚未揭示的可能性。</strong></p>
+<p>这里还需要区分三个层次：</p>
+<p>第一，拟合过去。</p>
+<p>从历史数据中找到规律。</p>
+<p>第二，推演未知。</p>
+<p>把已经掌握的规律应用到从未见过的问题。</p>
+<p>第三，发现新规律。</p>
+<p>不只是使用已有知识，而是发现人类尚未掌握的规律，提出新的假设，并通过实验验证。（现在各种证明已有的数学猜想并不符合发现新规律的标准）</p>
+<p>这三个层次里，我最想知道的是，AI 在第三步能做到什么程度。</p>
+<h2>六、真正的智能，不只是预测，而是改变预测的边界</h2>
+<p>如果 AI 只是预测明天会不会下雨，它仍然是在利用已有的知识理解未来。</p>
+<p>但如果它能够：</p>
+<ol>
+<li>发现一种新的气象规律；</li>
+<li>建立新的气象模型；</li>
+<li>提出一种新的人工降雨方案；</li>
+<li>通过实验验证；</li>
+<li>根据实验结果修正原有模型。</li>
+</ol>
+<p>那么，它就不再只是被动预测世界。它开始参与改变世界，并从改变世界的结果中学习。</p>
+<p>这就形成了一个闭环：观察过去 → 发现规律 → 建立模型 → 推演未知 → 干预现实 → 获得新数据 → 发现新的规律。</p>
+<p>在这个过程中，AI 的知识来源不再只是人类过去产生的数据，还包括它自己参与实验所获得的新经验。</p>
+<p>有了这些实验结果，AI 就有机会发现过去的数据里看不出的规律。</p>
+<h2>七、最后，重新理解什么是智能</h2>
+<p>回到最初的那个问题：为什么压缩和智能之间存在联系？</p>
+<p>因为一个真正理解事物的人，通常不需要记住所有细节。</p>
+<p>他能够从大量现象中提取规律，用少量原则解释大量事实，并利用这些原则推导出新的结果。</p>
+<p>一个只会记忆的人，拥有的是大量信息。</p>
+<p>一个能够发现规律的人，拥有的是对信息的理解。</p>
+<p>一个能够利用规律推导未知的人，开始具备创造的能力。</p>
+<p>这是我眼里的智能：<strong>从复杂的信息中发现规律，并利用规律更有效地描述、预测和理解世界。</strong></p>
+<p>压缩，是衡量这种能力的一种数学视角。</p>
+<p>预测，是这种能力的一种表现。</p>
+<p>创造，则是这种能力向未知世界的延伸。</p>
+</article></main></div>
+  <script type="module" crossorigin src="/assets/index-BxGkvzRX.js"></script>
+</body>
+</html>

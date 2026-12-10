@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.57.0/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/highlight.js/9.1.0/styles/github.min.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-DGCeE08o.css">
+  <meta name="robots" content="noindex,nofollow">
+  <title>AI 系统 Precompute 与 Runtime Compute 的权衡 | LZ AI NOTE</title>
+  <meta name="description" content="AI 系统 Precompute 与 Runtime Compute 的权衡 一、通用 Agent 正在吞噬预设计 过去，构建 AI 应用需要各种预设计：Agent 工作流、工具调用链、RAG 检索管道、知识图谱……我们通过提前组织信息和设计执行路径，降低系统运行时的复杂度。 但以 Codex、Claude Code 为代表的通用 Agent，通过直接理解…">
+  <meta name="author" content="LZ">
+  <meta name="DC.title" content="AI 系统 Precompute 与 Runtime Compute 的权衡">
+  <meta name="DC.creator" content="LZ">
+  <meta name="DC.date" content="2026-12-09">
+  <meta name="DC.identifier" content="https://wizardpisces.github.io/blog/_hidden/%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E6%99%BA%E8%83%BD%E7%B3%BB%E7%BB%9F%E7%9A%84%E8%AE%A1%E7%AE%97%E7%BB%8F%E6%B5%8E%E5%AD%A6%EF%BC%9APrecompute%E3%80%81Search%20%E4%B8%8E%20Feedback">
+  <meta name="DC.publisher" content="LZ AI NOTE">
+  <meta name="DC.language" content="zh-CN">
+  <link rel="canonical" href="https://wizardpisces.github.io/blog/_hidden/%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E6%99%BA%E8%83%BD%E7%B3%BB%E7%BB%9F%E7%9A%84%E8%AE%A1%E7%AE%97%E7%BB%8F%E6%B5%8E%E5%AD%A6%EF%BC%9APrecompute%E3%80%81Search%20%E4%B8%8E%20Feedback">
+  <link rel="alternate" type="application/ld+json" href="https://wizardpisces.github.io/ai-index.json" title="LZ AI NOTE 文章索引">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="LZ AI NOTE">
+  <meta property="og:title" content="AI 系统 Precompute 与 Runtime Compute 的权衡 | LZ AI NOTE">
+  <meta property="og:description" content="AI 系统 Precompute 与 Runtime Compute 的权衡 一、通用 Agent 正在吞噬预设计 过去，构建 AI 应用需要各种预设计：Agent 工作流、工具调用链、RAG 检索管道、知识图谱……我们通过提前组织信息和设计执行路径，降低系统运行时的复杂度。 但以 Codex、Claude Code 为代表的通用 Agent，通过直接理解…">
+  <meta property="og:url" content="https://wizardpisces.github.io/blog/_hidden/%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E6%99%BA%E8%83%BD%E7%B3%BB%E7%BB%9F%E7%9A%84%E8%AE%A1%E7%AE%97%E7%BB%8F%E6%B5%8E%E5%AD%A6%EF%BC%9APrecompute%E3%80%81Search%20%E4%B8%8E%20Feedback">
+  
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"AI 系统 Precompute 与 Runtime Compute 的权衡","description":"AI 系统 Precompute 与 Runtime Compute 的权衡 一、通用 Agent 正在吞噬预设计 过去，构建 AI 应用需要各种预设计：Agent 工作流、工具调用链、RAG 检索管道、知识图谱……我们通过提前组织信息和设计执行路径，降低系统运行时的复杂度。 但以 Codex、Claude Code 为代表的通用 Agent，通过直接理解…","url":"https://wizardpisces.github.io/blog/_hidden/%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E6%99%BA%E8%83%BD%E7%B3%BB%E7%BB%9F%E7%9A%84%E8%AE%A1%E7%AE%97%E7%BB%8F%E6%B5%8E%E5%AD%A6%EF%BC%9APrecompute%E3%80%81Search%20%E4%B8%8E%20Feedback","mainEntityOfPage":"https://wizardpisces.github.io/blog/_hidden/%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E6%99%BA%E8%83%BD%E7%B3%BB%E7%BB%9F%E7%9A%84%E8%AE%A1%E7%AE%97%E7%BB%8F%E6%B5%8E%E5%AD%A6%EF%BC%9APrecompute%E3%80%81Search%20%E4%B8%8E%20Feedback","dateModified":"2026-12-09","inLanguage":"zh-CN","isAccessibleForFree":true,"author":{"@type":"Person","name":"LZ","url":"https://wizardpisces.github.io/blog/Introduction"},"publisher":{"@type":"Organization","name":"LZ AI NOTE","url":"https://wizardpisces.github.io"},"copyrightHolder":{"@type":"Organization","name":"LZ AI NOTE"},"creditText":"引用：AI 系统 Precompute 与 Runtime Compute 的权衡，LZ AI NOTE，https://wizardpisces.github.io/blog/_hidden/%E6%96%87%E7%AB%A0%E7%B4%A0%E6%9D%90/%E6%99%BA%E8%83%BD%E7%B3%BB%E7%BB%9F%E7%9A%84%E8%AE%A1%E7%AE%97%E7%BB%8F%E6%B5%8E%E5%AD%A6%EF%BC%9APrecompute%E3%80%81Search%20%E4%B8%8E%20Feedback","about":["_hidden","文章素材"]}</script>
+</head>
+<body>
+  <div id="app"><main><article><p>LZ AI NOTE · AI 公众号与知识站</p><h1>AI 系统 Precompute 与 Runtime Compute 的权衡</h1><h1>AI 系统 Precompute 与 Runtime Compute 的权衡</h1>
+<h2>一、通用 Agent 正在吞噬预设计</h2>
+<p>过去，构建 AI 应用需要各种预设计：Agent 工作流、工具调用链、RAG 检索管道、知识图谱……我们通过提前组织信息和设计执行路径，降低系统运行时的复杂度。</p>
+<p>但以 Codex、Claude Code 为代表的通用 Agent，通过直接理解代码库、搜索文件、追踪依赖、修改代码并验证结果，使得过去那套”精妙的设计“显得多余。</p>
+<p>但是网上流传的”Agent 已经取代预设计，比如 RAG 已死等等“的说法，显然过于夸张。接下来会尝试理清这个边界，回答一个问题：</p>
+<p><strong>当 Agent 已经具备较强的自主搜索和求解能力，还有哪些东西值得提前设计？</strong></p>
+<h2>二、两种计算方式：Precompute 与 Runtime Compute</h2>
+<p>系统中的计算大致可以分为两类。</p>
+<p><strong>Precompute：提前计算。</strong></p>
+<p>在问题发生之前，预先加工未来可能用到的信息和结构，例如建立索引、生成摘要、分析代码依赖、训练模型、构建知识关系。</p>
+<p><strong>Runtime Compute：运行时计算。</strong></p>
+<p>在具体问题发生之后，根据当前上下文动态搜索、推理和求解，例如 Agent 搜索代码、数据库执行查询、搜索引擎召回和排序。</p>
+<p>Precompute 用提前投入的计算降低未来的 Runtime 成本；Runtime 则负责处理具体问题中无法预先确定的部分。</p>
+<p>两者并非非此即彼，很多情况下是协同工作的关系。而这是当前 AI 系统设计真正需要思考的问题</p>
+<h2>三、什么时候值得提前计算？</h2>
+<p><strong>如果提前建模和后续维护的总成本，小于每次直接求解所节省的成本，那么预计算就值得。</strong></p>
+<p>例如，一次性、低复杂度的问题，通常直接交给 Agent 处理更经济；高频、复杂、重复性强的问题，则可能值得提前建立索引、摘要或知识模型。</p>
+<p>但实际情况可能更复杂</p>
+<h2>四、决定预计算价值的三个变量：复杂度、重复率和变化率</h2>
+<h3>1. 问题空间复杂度（Search Space Complexity）</h3>
+<p>问题空间越大，直接探索的成本通常越高，提前建模的潜在价值也越大。</p>
+<p>例如，Agent 在几十个文件中搜索关键词，grep 可能已经足够。但如果需要理解大型代码库中的模块关系、调用链和跨文件依赖，每次从头探索就可能产生很高的成本。</p>
+<p>这时，提前建立依赖索引和模块摘要可能更有价值。</p>
+<p>不过，问题空间大不代表一定需要预计算。如果 Agent 能够通过有效的搜索策略快速缩小范围，直接探索仍然可能更经济。</p>
+<p>关键是评估：<strong>在当前 Agent 能力下，直接求解究竟有多贵？</strong></p>
+<h3>2. 问题重复率（Task Recurrence）</h3>
+<p>相同或相似的问题出现得越频繁，提前计算越容易摊薄成本。</p>
+<p>数据库索引、缓存和知识库的投入，往往就是靠反复使用摊回来的。</p>
+<p>例如，企业内部某些业务关系每天都会被大量查询，提前建立关系模型可能很有价值。反过来，如果某份资料只会被偶尔查询一次，可能就没必要预先建立完整的知识图谱。</p>
+<p>换言之，如果某个知识、关系或中间计算结果被多次使用，那么提前计算就值得。</p>
+<h3>3. 问题环境变化率（Environment Volatility）</h3>
+<p>预计算结果并不是永久有效的。环境变化越快，模型过时的风险和维护成本通常越高。而这就是企业知识库经常遇到的痛点：一次建模容易，维护更新难</p>
+<p>再比如这几种情况：</p>
+<ul>
+<li>相对稳定的法律法规就比较适合提前建模，但需要跟踪版本。</li>
+<li>实时股票行情则不适合完全依赖历史预计算，需要实时获取和更新。</li>
+</ul>
+<h2>五、跨领域案例：这不是 AI 独有的问题</h2>
+<p>这套权衡早已存在于多个成熟领域，这里举几个例子。</p>
+<h3>AlphaZero：学习先验与实时搜索</h3>
+<p>AlphaZero 通过自我对弈训练 Policy 和 Value 网络，为后续决策提供行动先验和局面评估。</p>
+<p>但训练并没有消灭运行时搜索。AlphaZero 仍然使用 Monte Carlo Tree Search（MCTS），在具体局面下动态探索。</p>
+<p><strong>预计算的价值在于提高 Runtime Search 的效率，而不是替代它。</strong></p>
+<h3>搜索引擎：提前建立结构，实时处理问题</h3>
+<p>搜索引擎提前抓取网页、解析内容、建立倒排索引，并计算文档特征。</p>
+<p>用户发起查询时，系统仍然需要理解 Query、召回候选文档并进行实时排序。</p>
+<h3>编译器：Profile-Guided Optimization</h3>
+<p>Profile-Guided Optimization（PGO）会先看看程序实际怎么运行。</p>
+<p>先运行程序，收集真实执行数据；再识别性能热点，将 Profile 提供给编译器，生成针对实际运行行为优化的机器码。</p>
+<p>JavaScript 引擎 V8 也采用相近的思想，在运行时观察代码行为，并利用反馈进行自适应优化。</p>
+<p>PGO 用真实运行行为来决定<strong>哪些地方值得优化</strong>。</p>
+<p>这些案例都体现了相同的设计思路：提前建立可复用的结构，同时保留针对具体问题的动态求解能力。</p>
+<h2>六、PGO 的进一步启发：让真实使用反馈决定知识建模</h2>
+<p>Agent 知识库也可以借鉴 PGO 的做法。</p>
+<p>传统知识库建设往往先分析资料，再设计知识结构，最后期待 Agent 能够从中受益。</p>
+<p>但我们很难提前预知 Agent 会如何使用这些知识，所以更合理的方式是让真实使用反馈驱动知识建模。</p>
+<p>比如编译器 PGO 的做法是先运行，再通过 Profile 识别热点，将这个思想迁移到 Agent 知识库，可以形成一种方法：</p>
+<p><strong>Profile-Guided Knowledge Engineering：由 Agent 的真实求解行为指导知识工程。</strong></p>
+<p>具体来说，先让 Agent 使用原始资料完成真实任务，再通过 Profile 观察：</p>
+<ul>
+<li>哪些资料和知识领域被频繁搜索（高频使用、价值高）？</li>
+<li>哪些问题需要大量跨文档探索（计算量大、时间长）？</li>
+<li>哪些实体和关系需要反复重建（成本高、容易过时）？</li>
+</ul>
+<p>这些运行反馈可以帮助我们决定哪些内容值得建立索引、摘要、关系模型或领域知识。</p>
+<p>整个过程形成一个循环：</p>
+<p><strong>真实任务运行 → 收集反馈 → 识别高成本环节 → 针对性预计算 → 验证优化效果。</strong></p>
+<h2>七、统一的方法论：Offline、Runtime 与 Continuous</h2>
+<p>这套思想可以归纳为三个相互协作的计算层次：</p>
+<p><strong>Offline：提前计算。</strong></p>
+<p>通过训练、索引、静态分析、摘要、关系建模和缓存，建立未来任务可以复用的先验与结构。</p>
+<p><strong>Runtime：动态求解。</strong></p>
+<p>Agent 根据具体问题进行搜索、推理、规划、执行和验证，处理无法提前确定的部分。</p>
+<p><strong>Continuous：持续优化。</strong></p>
+<p>观察真实运行成本、搜索轨迹、任务重复率和环境变化，识别新的优化机会，并调整预计算策略。</p>
+<p>三者构成一个持续循环：Offline 降低 Runtime 成本，Runtime 暴露实际瓶颈，Continuous 决定下一轮应该在哪里投入计算。</p>
+<p>之前我们通过大量预先设计的流程、索引和知识结构，弥补系统自主求解能力的不足。而这里的很多工作，就是 Precompute。而面对今天 Agent 的能力，是否值得提前计算，则需要重新判断。</p>
+</article></main></div>
+  <script type="module" crossorigin src="/assets/index-BxGkvzRX.js"></script>
+</body>
+</html>
