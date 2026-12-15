@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.57.0/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/highlight.js/9.1.0/styles/github.min.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-DGCeE08o.css">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <title>一根木棍，能不能装下整个宇宙？一个算法，改变了我对压缩的理解 | LZ AI NOTE</title>
+  <meta name="description" content="一根木棍，能不能装下整个宇宙？一个算法，改变了我对压缩的理解 以前我对数据压缩的理解比较简单：找到重复的内容，用更短的方式表示它。 比如，一段文本里有很多连续重复的字符，我们可以用「字符 + 重复次数」代替原来的内容。图片和视频压缩也类似，通过去除冗余、减少不重要的信息，降低文件大小。 但 如果一段数据没有明显的重复，我们还能不能压缩它？ 算术编码（Ari…">
+  <meta name="author" content="LZ">
+  <meta name="DC.title" content="一根木棍，能不能装下整个宇宙？一个算法，改变了我对压缩的理解">
+  <meta name="DC.creator" content="LZ">
+  <meta name="DC.date" content="2026-12-15">
+  <meta name="DC.identifier" content="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%B8%80%E6%A0%B9%E6%9C%A8%E6%A3%8D%EF%BC%8C%E8%83%BD%E4%B8%8D%E8%83%BD%E8%A3%85%E4%B8%8B%E6%95%B4%E4%B8%AA%E5%AE%87%E5%AE%99%EF%BC%9F%E4%B8%80%E4%B8%AA%E7%AE%97%E6%B3%95%EF%BC%8C%E6%94%B9%E5%8F%98%E4%BA%86%E6%88%91%E5%AF%B9%E5%8E%8B%E7%BC%A9%E7%9A%84%E7%90%86%E8%A7%A3">
+  <meta name="DC.publisher" content="LZ AI NOTE">
+  <meta name="DC.language" content="zh-CN">
+  <link rel="canonical" href="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%B8%80%E6%A0%B9%E6%9C%A8%E6%A3%8D%EF%BC%8C%E8%83%BD%E4%B8%8D%E8%83%BD%E8%A3%85%E4%B8%8B%E6%95%B4%E4%B8%AA%E5%AE%87%E5%AE%99%EF%BC%9F%E4%B8%80%E4%B8%AA%E7%AE%97%E6%B3%95%EF%BC%8C%E6%94%B9%E5%8F%98%E4%BA%86%E6%88%91%E5%AF%B9%E5%8E%8B%E7%BC%A9%E7%9A%84%E7%90%86%E8%A7%A3">
+  <link rel="alternate" type="application/ld+json" href="https://wizardpisces.github.io/ai-index.json" title="LZ AI NOTE 文章索引">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="LZ AI NOTE">
+  <meta property="og:title" content="一根木棍，能不能装下整个宇宙？一个算法，改变了我对压缩的理解 | LZ AI NOTE">
+  <meta property="og:description" content="一根木棍，能不能装下整个宇宙？一个算法，改变了我对压缩的理解 以前我对数据压缩的理解比较简单：找到重复的内容，用更短的方式表示它。 比如，一段文本里有很多连续重复的字符，我们可以用「字符 + 重复次数」代替原来的内容。图片和视频压缩也类似，通过去除冗余、减少不重要的信息，降低文件大小。 但 如果一段数据没有明显的重复，我们还能不能压缩它？ 算术编码（Ari…">
+  <meta property="og:url" content="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%B8%80%E6%A0%B9%E6%9C%A8%E6%A3%8D%EF%BC%8C%E8%83%BD%E4%B8%8D%E8%83%BD%E8%A3%85%E4%B8%8B%E6%95%B4%E4%B8%AA%E5%AE%87%E5%AE%99%EF%BC%9F%E4%B8%80%E4%B8%AA%E7%AE%97%E6%B3%95%EF%BC%8C%E6%94%B9%E5%8F%98%E4%BA%86%E6%88%91%E5%AF%B9%E5%8E%8B%E7%BC%A9%E7%9A%84%E7%90%86%E8%A7%A3">
+  <meta property="og:image" content="https://wizardpisces.github.io/covers/arithmetic-coding-compression.png">
+  <meta name="twitter:image" content="https://wizardpisces.github.io/covers/arithmetic-coding-compression.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"一根木棍，能不能装下整个宇宙？一个算法，改变了我对压缩的理解","description":"一根木棍，能不能装下整个宇宙？一个算法，改变了我对压缩的理解 以前我对数据压缩的理解比较简单：找到重复的内容，用更短的方式表示它。 比如，一段文本里有很多连续重复的字符，我们可以用「字符 + 重复次数」代替原来的内容。图片和视频压缩也类似，通过去除冗余、减少不重要的信息，降低文件大小。 但 如果一段数据没有明显的重复，我们还能不能压缩它？ 算术编码（Ari…","url":"https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%B8%80%E6%A0%B9%E6%9C%A8%E6%A3%8D%EF%BC%8C%E8%83%BD%E4%B8%8D%E8%83%BD%E8%A3%85%E4%B8%8B%E6%95%B4%E4%B8%AA%E5%AE%87%E5%AE%99%EF%BC%9F%E4%B8%80%E4%B8%AA%E7%AE%97%E6%B3%95%EF%BC%8C%E6%94%B9%E5%8F%98%E4%BA%86%E6%88%91%E5%AF%B9%E5%8E%8B%E7%BC%A9%E7%9A%84%E7%90%86%E8%A7%A3","mainEntityOfPage":"https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%B8%80%E6%A0%B9%E6%9C%A8%E6%A3%8D%EF%BC%8C%E8%83%BD%E4%B8%8D%E8%83%BD%E8%A3%85%E4%B8%8B%E6%95%B4%E4%B8%AA%E5%AE%87%E5%AE%99%EF%BC%9F%E4%B8%80%E4%B8%AA%E7%AE%97%E6%B3%95%EF%BC%8C%E6%94%B9%E5%8F%98%E4%BA%86%E6%88%91%E5%AF%B9%E5%8E%8B%E7%BC%A9%E7%9A%84%E7%90%86%E8%A7%A3","dateModified":"2026-12-15","image":"https://wizardpisces.github.io/covers/arithmetic-coding-compression.png","inLanguage":"zh-CN","isAccessibleForFree":true,"author":{"@type":"Person","name":"LZ","url":"https://wizardpisces.github.io/blog/Introduction"},"publisher":{"@type":"Organization","name":"LZ AI NOTE","url":"https://wizardpisces.github.io"},"copyrightHolder":{"@type":"Organization","name":"LZ AI NOTE"},"creditText":"引用：一根木棍，能不能装下整个宇宙？一个算法，改变了我对压缩的理解，LZ AI NOTE，https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E4%B8%80%E6%A0%B9%E6%9C%A8%E6%A3%8D%EF%BC%8C%E8%83%BD%E4%B8%8D%E8%83%BD%E8%A3%85%E4%B8%8B%E6%95%B4%E4%B8%AA%E5%AE%87%E5%AE%99%EF%BC%9F%E4%B8%80%E4%B8%AA%E7%AE%97%E6%B3%95%EF%BC%8C%E6%94%B9%E5%8F%98%E4%BA%86%E6%88%91%E5%AF%B9%E5%8E%8B%E7%BC%A9%E7%9A%84%E7%90%86%E8%A7%A3","about":["公众号已发布"]}</script>
+</head>
+<body>
+  <div id="app"><main><article><p>LZ AI NOTE · AI 公众号与知识站</p><h1>一根木棍，能不能装下整个宇宙？一个算法，改变了我对压缩的理解</h1><h1>一根木棍，能不能装下整个宇宙？一个算法，改变了我对压缩的理解</h1>
+<p>以前我对数据压缩的理解比较简单：找到重复的内容，用更短的方式表示它。</p>
+<p>比如，一段文本里有很多连续重复的字符，我们可以用「字符 + 重复次数」代替原来的内容。图片和视频压缩也类似，通过去除冗余、减少不重要的信息，降低文件大小。</p>
+<p>但<strong>如果一段数据没有明显的重复，我们还能不能压缩它？</strong></p>
+<p>算术编码（Arithmetic Coding）让我对这个问题有了新的认识。压缩不只是寻找重复，更重要的是利用概率和规律，以更高效的方式表达信息。</p>
+<p>以下是我的一些理解，相信对大家会有一定帮助</p>
+<h2>一、一个反直觉的想法：不必给每个字符单独编码</h2>
+<p>先看一个简单的问题。</p>
+<p>假设我们只有两种字符：A 和 B。</p>
+<p>其中，A 出现的概率是 75%，B 出现的概率是 25%。</p>
+<p>最直接的编码方式是：</p>
+<ul>
+<li>A → 0</li>
+<li>B → 1</li>
+</ul>
+<p>每个字符占用 1 bit。</p>
+<p>但这似乎没有充分利用概率信息。既然 A 出现的概率远高于 B，那么它理应占用更少的编码空间。</p>
+<p>这就是传统变长编码的基本思路：高频字符使用短编码，低频字符使用长编码。</p>
+<p>不过，单独给每个字符编码时，编码长度只能取整数个 bit。</p>
+<p>例如，A 的理想信息量其实只有：</p>
+<p>$$
+-\log_2(0.75)\approx0.415\text{ bit}
+$$</p>
+<p>但我们不可能给 A 分配 0.415 个 bit。即使它出现得非常频繁，也只能给它分配至少 1 bit。</p>
+<p>那么，有没有办法突破这个限制？（这里有一点点绕，0.415 bit 描述的是：如果某段消息连续出现了很多个 A，那么这段特定消息的理论信息量会随着 A 的数量累积，逐渐接近每个 A 贡献 0.415 bit。而不是非得用不到一个 bit 来编码单独的字符 A）</p>
+<p>算术编码换了个思路：<strong>不要给每个字符单独编码，而是把整段消息作为一个整体，编码成一个数。</strong></p>
+<h2>二、算术编码：把整段消息压缩成一个区间</h2>
+<p>我们继续使用 A 和 B 的例子。</p>
+<p>假设：</p>
+<ul>
+<li>A 的概率为 75%；</li>
+<li>B 的概率为 25%。</li>
+</ul>
+<p>首先，把 [0,1) 这个区间划分成两部分：</p>
+<ul>
+<li>A 对应 [0,0.75)；</li>
+<li>B 对应 [0.75,1)。</li>
+</ul>
+<p>现在，我们要编码一段消息：ABA。</p>
+<p>第一步，遇到 A。选择 A 对应的区间：</p>
+<p>$$
+[0,0.75)
+$$</p>
+<p>第二步，遇到 B。把第一步得到的区间按照相同的概率比例重新划分，选择后半部分 25%：</p>
+<p>$$
+[0.5625,0.75)
+$$</p>
+<p>第三步，再遇到 A。继续划分，选择前 75%：</p>
+<p>$$
+[0.5625,0.703125)
+$$</p>
+<p>到这里，整段消息 <code>ABA</code> 就被映射到了一个很小的区间：</p>
+<p>$$
+[0.5625,0.703125)
+$$</p>
+<p>我们只需要选择这个区间内的一个数，就可以代表整段消息。例如：</p>
+<p>$$
+0.625
+$$</p>
+<p>这就是算术编码的核心过程：</p>
+<p>每读入一个字符，就根据它出现的概率进一步缩小区间。字符越多，区间越小。最后，我们不再分别保存每个字符的编码，而是用一个足够精确的数值来表示整段消息。</p>
+<p>传统编码是在回答「每个字符应该用多少 bit 表示」；算术编码则是在回答「整个消息应该落在哪个数值区间」。</p>
+<p>它把原本分散在每个字符上的编码成本，放到了整段消息上统一处理。</p>
+<h2>三、这种编码是否可逆？</h2>
+<p>首先为什么这套机制能够是真的在压缩？</p>
+<p>一个事件发生的概率越高，它带来的意外程度就越低，所包含的信息量也越少。</p>
+<p>信息论用下面这个公式描述：</p>
+<p>$$
+I(x)=-\log_2 p(x)
+$$</p>
+<p>对于前面的例子：</p>
+<ul>
+<li>A 的概率是 75%，信息量约为 0.415 bit；</li>
+<li>B 的概率是 25%，信息量为 2 bit。</li>
+</ul>
+<p>A 出现得多，每次带来的信息量较小。B 很少出现，一旦出现，带来的信息量就大一些。</p>
+<p>算术编码恰好利用了这一点。</p>
+<p>它不要求每个字符都占用整数个 bit，而是允许不同字符的编码成本在整段消息中累积。对于足够长的消息，平均编码长度就可以非常接近理论上的信息量。</p>
+<p>这也是它相较于霍夫曼编码的一个重要优势：霍夫曼编码必须为每个符号分配整数长度的编码，而算术编码可以在整体上逼近理论极限。</p>
+<p>回到可逆性，这个唯一的数字如何解压出原信息？</p>
+<p>编码器和解码器共享同一套概率模型，解码时就能按相同的规则反向操作。</p>
+<p>假设收到的编码数值是 0.625。</p>
+<p>首先判断它落在哪个区间：</p>
+<ul>
+<li>[0,0.75) 对应 A；</li>
+<li>[0.75,1) 对应 B。</li>
+</ul>
+<p>因为 0.625 落在 A 的区间，所以第一个字符是 A。</p>
+<p>接下来，把当前区间重新映射到 [0,1)，继续判断：</p>
+<p>$$
+\frac{0.625}{0.75}=\frac{5}{6}\approx0.8333
+$$</p>
+<p>5/6 落在 B 的区间，因此第二个字符是 B。再次映射时，沿用精确值：</p>
+<p>$$
+\frac{\frac{5}{6}-\frac{3}{4}}{\frac{1}{4}}=\frac{1}{3}\approx0.3333
+$$</p>
+<p>1/3 落在 A 的区间，因此第三个字符是 A。最终恢复出：<code>ABA</code></p>
+<p>每一步之所以能还原，是因为<strong>区间缩放和归一化互为逆运算。</strong></p>
+<p>设当前选中的区间为 $[L,H)$，$C$ 是归一化到 $[0,1)$ 后的位置。把这个位置映射到当前区间，得到数值 $x$：</p>
+<p>$$
+x=L+(H-L)\cdot C
+$$</p>
+<p>反过来，已知 $x$ 和区间边界，就能恢复它在区间内的相对位置：</p>
+<p>$$
+C=\frac{x-L}{H-L}
+$$</p>
+<p>所以，算术编码并没有丢弃原始信息。它只是通过一套双方都知道的规则，把消息转换成另一种表示形式。</p>
+<p>这里我觉得这里最值得记住的是：</p>
+<p><strong>压缩不一定意味着删除信息，也可以意味着改变信息的表达方式。</strong></p>
+<h2>四、压缩的极限：为什么随机数据很难再变短？</h2>
+<p>压缩的前提，是数据中存在可以利用的统计规律。</p>
+<p>例如，一段文本中 99% 都是 A，那么我们很容易利用 A 的高频率获得压缩收益。</p>
+<p>但如果每个字符都完全随机，各种可能性出现的概率都差不多，就很难找到可以利用的规律。</p>
+<p>这里有一个简单的数学证明。</p>
+<p>假设我们有所有可能的 8 bit 字符串。</p>
+<p>它们一共有：</p>
+<p>$$
+2^8=256
+$$</p>
+<p>种。</p>
+<p>现在希望把它们全部无损压缩成少于 8 bit 的编码。</p>
+<p>但所有少于 8 bit 的二进制字符串，加起来只有：</p>
+<p>$$
+1+2+4+\cdots+128=255
+$$</p>
+<p>种。</p>
+<p>原始数据有 256 种可能，短编码却只有 255 种。</p>
+<p>根据抽屉原理，至少有两个不同的原始字符串必须使用同一个编码。这样一来，解码时就无法确定原始内容。</p>
+<p>所以，不可能存在一种无损压缩算法，能够让所有数据都变短。算法再巧妙，也绕不过这个数量上的限制。</p>
+<p><strong>压缩能够获得收益，是因为数据中存在规律；如果数据完全随机，就没有足够的冗余可以利用。</strong></p>
+<h2>五、一根木棍，能不能装下整个宇宙？</h2>
+<p>顺着算术编码的思路，我又想到一根木棍的思想实验。</p>
+<p>假设有一根木棍，能不能把整个宇宙的信息，都编码进这根木棍的长度里？</p>
+<p>一个实数可以拥有无限多位小数，而每一位小数都可以承载信息。只要事先约定好编码规则，就可以把一段信息转换成二进制序列，再映射到一个实数中。</p>
+<p>理论上，一个无限精度的实数甚至可以承载任意长的有限信息。</p>
+<p>但问题是：我们真的能制造、测量和读取这样一根木棍吗？</p>
+<p>把木棍的长度限制在 0 到 1 米之间。假设制造和测量都只能精确到毫米，我们大约能可靠区分 1000 种长度。</p>
+<p>这相当于能保存多少信息？大约 10 bit，因为 10 个二进制位就能表示 1024 种不同的状态。</p>
+<p>$$
+\log_2(1000)\approx9.97\text{ bit}
+$$</p>
+<p>如果把精度提高到纳米，一米范围内大约能区分十亿种长度，容量也只是增加到约 30 bit。</p>
+<p>$$
+\log_2(10^9)\approx29.9\text{ bit}
+$$</p>
+<p>这里假设每一种长度都能被可靠地制造和读出。精度提高了一百万倍，容量增加了约 20 bit。想再多存 1 bit，就得把可区分的长度数量再翻一倍，把精度再提高一倍。</p>
+<p><strong>信息越多，对制造和测量精度的要求就越高。所谓“无限容量”，把这个成本藏在了“无限精度”的前提里。</strong></p>
+<p>这让我想到算术编码中的一个细节：</p>
+<p>一段消息编码成一个数后，区间越窄，定位它所需的二进制位就越多。接收方还需要知道编码规则、概率模型，以及如何从数值中恢复原始消息。</p>
+<p><strong>信息的存在，不等于信息的可读取性。</strong></p>
+<p>讨论这根木棍时，有两个问题要分别考虑。</p>
+<ul>
+<li>数学上，一个对象可以拥有多大的信息容量？</li>
+<li>物理上，我们能否制造、测量和读取这些信息？</li>
+</ul>
+<p>前者可以允许无限精度，后者却始终受到现实世界的限制。</p>
+<p>所以，一根木棍在数学意义上或许能够承载整个宇宙，但在物理意义上，我们无法真正把整个宇宙装进去并解码出来。</p>
+<h2>简单总结下</h2>
+<p>以前，我认为压缩主要是寻找重复内容，然后用更短的方式表示它。比如复杂如图片的频域转换压缩，依旧符合这个模式</p>
+<p>但算术编码让我看到，即使没有明显的重复，也可以利用数据的概率分布来提高编码效率。它不再执着于给每个字符分配独立的整数长度编码，而是把整段消息作为一个整体，逼近理论上的压缩极限。</p>
+</article></main></div>
+  <script type="module" crossorigin src="/assets/index-BP8RQITG.js"></script>
+</body>
+</html>
