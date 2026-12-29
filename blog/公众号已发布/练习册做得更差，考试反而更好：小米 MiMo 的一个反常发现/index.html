@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.57.0/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/highlight.js/9.1.0/styles/github.min.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-DGCeE08o.css">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <title>练习册做得更差，考试反而更好：小米 MiMo 的一个反常发现 | LZ AI NOTE</title>
+  <meta name="description" content="练习册做得更差，考试反而更好：小米 MiMo 的一个反常发现 过去几年，大模型能力的提升，很大程度上依赖模型规模的增长：更多参数、更多数据、更大的计算量。 但模型变大，里面增加的每一份参数，是否都能带来同样的收益？ 有没有办法不急着增加参数，而是让已有参数发挥更大的作用，物尽其用？ 小米 MiMiMo 的尝试： 让模型的一部分重复计算两遍，但第二遍不需要完…">
+  <meta name="author" content="LZ">
+  <meta name="DC.title" content="练习册做得更差，考试反而更好：小米 MiMo 的一个反常发现">
+  <meta name="DC.creator" content="LZ">
+  <meta name="DC.date" content="2026-12-29">
+  <meta name="DC.identifier" content="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E7%BB%83%E4%B9%A0%E5%86%8C%E5%81%9A%E5%BE%97%E6%9B%B4%E5%B7%AE%EF%BC%8C%E8%80%83%E8%AF%95%E5%8F%8D%E8%80%8C%E6%9B%B4%E5%A5%BD%EF%BC%9A%E5%B0%8F%E7%B1%B3%20MiMo%20%E7%9A%84%E4%B8%80%E4%B8%AA%E5%8F%8D%E5%B8%B8%E5%8F%91%E7%8E%B0">
+  <meta name="DC.publisher" content="LZ AI NOTE">
+  <meta name="DC.language" content="zh-CN">
+  <link rel="canonical" href="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E7%BB%83%E4%B9%A0%E5%86%8C%E5%81%9A%E5%BE%97%E6%9B%B4%E5%B7%AE%EF%BC%8C%E8%80%83%E8%AF%95%E5%8F%8D%E8%80%8C%E6%9B%B4%E5%A5%BD%EF%BC%9A%E5%B0%8F%E7%B1%B3%20MiMo%20%E7%9A%84%E4%B8%80%E4%B8%AA%E5%8F%8D%E5%B8%B8%E5%8F%91%E7%8E%B0">
+  <link rel="alternate" type="application/ld+json" href="https://wizardpisces.github.io/ai-index.json" title="LZ AI NOTE 文章索引">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="LZ AI NOTE">
+  <meta property="og:title" content="练习册做得更差，考试反而更好：小米 MiMo 的一个反常发现 | LZ AI NOTE">
+  <meta property="og:description" content="练习册做得更差，考试反而更好：小米 MiMo 的一个反常发现 过去几年，大模型能力的提升，很大程度上依赖模型规模的增长：更多参数、更多数据、更大的计算量。 但模型变大，里面增加的每一份参数，是否都能带来同样的收益？ 有没有办法不急着增加参数，而是让已有参数发挥更大的作用，物尽其用？ 小米 MiMiMo 的尝试： 让模型的一部分重复计算两遍，但第二遍不需要完…">
+  <meta property="og:url" content="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E7%BB%83%E4%B9%A0%E5%86%8C%E5%81%9A%E5%BE%97%E6%9B%B4%E5%B7%AE%EF%BC%8C%E8%80%83%E8%AF%95%E5%8F%8D%E8%80%8C%E6%9B%B4%E5%A5%BD%EF%BC%9A%E5%B0%8F%E7%B1%B3%20MiMo%20%E7%9A%84%E4%B8%80%E4%B8%AA%E5%8F%8D%E5%B8%B8%E5%8F%91%E7%8E%B0">
+  <meta property="og:image" content="https://wizardpisces.github.io/covers/mimimo-generalization-v2.png">
+  <meta name="twitter:image" content="https://wizardpisces.github.io/covers/mimimo-generalization-v2.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"练习册做得更差，考试反而更好：小米 MiMo 的一个反常发现","description":"练习册做得更差，考试反而更好：小米 MiMo 的一个反常发现 过去几年，大模型能力的提升，很大程度上依赖模型规模的增长：更多参数、更多数据、更大的计算量。 但模型变大，里面增加的每一份参数，是否都能带来同样的收益？ 有没有办法不急着增加参数，而是让已有参数发挥更大的作用，物尽其用？ 小米 MiMiMo 的尝试： 让模型的一部分重复计算两遍，但第二遍不需要完…","url":"https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E7%BB%83%E4%B9%A0%E5%86%8C%E5%81%9A%E5%BE%97%E6%9B%B4%E5%B7%AE%EF%BC%8C%E8%80%83%E8%AF%95%E5%8F%8D%E8%80%8C%E6%9B%B4%E5%A5%BD%EF%BC%9A%E5%B0%8F%E7%B1%B3%20MiMo%20%E7%9A%84%E4%B8%80%E4%B8%AA%E5%8F%8D%E5%B8%B8%E5%8F%91%E7%8E%B0","mainEntityOfPage":"https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E7%BB%83%E4%B9%A0%E5%86%8C%E5%81%9A%E5%BE%97%E6%9B%B4%E5%B7%AE%EF%BC%8C%E8%80%83%E8%AF%95%E5%8F%8D%E8%80%8C%E6%9B%B4%E5%A5%BD%EF%BC%9A%E5%B0%8F%E7%B1%B3%20MiMo%20%E7%9A%84%E4%B8%80%E4%B8%AA%E5%8F%8D%E5%B8%B8%E5%8F%91%E7%8E%B0","dateModified":"2026-12-29","image":"https://wizardpisces.github.io/covers/mimimo-generalization-v2.png","inLanguage":"zh-CN","isAccessibleForFree":true,"author":{"@type":"Person","name":"LZ","url":"https://wizardpisces.github.io/blog/Introduction"},"publisher":{"@type":"Organization","name":"LZ AI NOTE","url":"https://wizardpisces.github.io"},"copyrightHolder":{"@type":"Organization","name":"LZ AI NOTE"},"creditText":"引用：练习册做得更差，考试反而更好：小米 MiMo 的一个反常发现，LZ AI NOTE，https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E7%BB%83%E4%B9%A0%E5%86%8C%E5%81%9A%E5%BE%97%E6%9B%B4%E5%B7%AE%EF%BC%8C%E8%80%83%E8%AF%95%E5%8F%8D%E8%80%8C%E6%9B%B4%E5%A5%BD%EF%BC%9A%E5%B0%8F%E7%B1%B3%20MiMo%20%E7%9A%84%E4%B8%80%E4%B8%AA%E5%8F%8D%E5%B8%B8%E5%8F%91%E7%8E%B0","about":["公众号已发布"]}</script>
+</head>
+<body>
+  <div id="app"><main><article><p>LZ AI NOTE · AI 公众号与知识站</p><h1>练习册做得更差，考试反而更好：小米 MiMo 的一个反常发现</h1><h1>练习册做得更差，考试反而更好：小米 MiMo 的一个反常发现</h1>
+<p>过去几年，大模型能力的提升，很大程度上依赖模型规模的增长：更多参数、更多数据、更大的计算量。</p>
+<p>但模型变大，里面增加的每一份参数，是否都能带来同样的收益？</p>
+<p>有没有办法不急着增加参数，而是让已有参数发挥更大的作用，物尽其用？</p>
+<p>小米 MiMiMo 的尝试：<strong>让模型的一部分重复计算两遍，但第二遍不需要完整复制一套参数。</strong></p>
+<p>它采用了一种叫 Loop Transformer 的架构设计。核心思路：两遍计算使用独立的 Attention、Router 和 Norm，但共享真正负责专家计算的 Experts。</p>
+<p>这样，模型增加了计算深度，参数量却只增加了约 0.74%。</p>
+<p>它是怎么做到的，这种参数共享又带来了什么影响？</p>
+<h2>一、为什么要让模型重复计算？</h2>
+<p>先看普通 Transformer 的工作方式。</p>
+<p>我们可以把它想象成一条流水线：</p>
+<pre><code class="language-text">输入
+ ↓
+第 1 层
+ ↓
+第 2 层
+ ↓
+第 3 层
+ ↓
+ ...
+ ↓
+第 N 层
+ ↓
+输出
+</code></pre>
+<p>每一层接收上一层的结果，进行计算，再传递给下一层。随着层数增加，模型能够逐步加工信息，形成更复杂的表示。</p>
+<p>传统方法通常是增加层数，使得模型拥有更深的计算能力，而新增层往往也意味着新增参数。</p>
+<p>Loop Transformer 提供了另一种思路：不必增加一整套新层，而是让已有的一部分层重复执行。</p>
+<p>例如，MiMiMo 让其中 22 层执行两遍：</p>
+<pre><code class="language-text">普通 Transformer：
+
+输入
+ ↓
+第 1～22 层
+ ↓
+后续层
+ ↓
+输出
+
+
+Loop Transformer：
+
+输入
+ ↓
+第 1～22 层（第一遍）
+ ↓
+第 1～22 层（第二遍）
+ ↓
+后续层
+ ↓
+输出
+</code></pre>
+<p>第二遍并不是重新处理原始输入，而是接着第一遍产生的中间结果继续计算。</p>
+<p>因此，模型获得了额外的计算深度。接下来的关键问题是：第二遍是否需要一整套新的参数？</p>
+<h2>二、MiMiMo 的关键设计：不是全部共享，而是选择性共享</h2>
+<p>如果第二遍完整复制第一遍的参数，虽然可以增加计算深度，但参数量也会明显增长。</p>
+<p>如果两遍完全使用同一套参数，则可能限制模型的表达能力：两遍计算面对的是不同的中间状态，却必须使用相同的计算模块。（左右互搏）</p>
+<p>MiMiMo 选择了折中的方案：<strong>部分模块独立，部分模块共享。</strong></p>
+<p>这涉及 MoE（Mixture of Experts，专家混合模型）架构中的两个关键组件。</p>
+<pre><code class="language-text">输入
+ ↓
+Router：选择专家
+ ↓
+Experts：执行计算
+ ↓
+输出
+</code></pre>
+<p>Router 负责决定当前输入应该交给哪些专家处理；Experts 则是被选中后执行计算的专家网络。</p>
+<p>在 MiMiMo 中，两遍计算的参数安排如下：</p>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>第一遍与第二遍是否共享</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Attention</td>
+<td>不共享</td>
+</tr>
+<tr>
+<td>Router</td>
+<td>不共享</td>
+</tr>
+<tr>
+<td>Norm</td>
+<td>不共享</td>
+</tr>
+<tr>
+<td>Experts</td>
+<td>共享</td>
+</tr>
+</tbody>
+</table>
+<p>也就是说，两遍计算可以使用不同的 Attention 处理信息、不同的 Router 分配专家，也可以分别调整归一化方式，但执行专家计算的网络仍然是同一套。</p>
+<p>为什么这样安排？</p>
+<p>因为经过第一遍计算后，模型的中间状态已经发生变化。第二遍需要根据新的状态重新处理信息、选择专家，因此保留 Attention、Router 和 Norm 的独立性，有利于不同计算阶段分别调整自己的处理方式。</p>
+<p>而 Experts 通常占据 MoE 模型的大量参数。如果第二遍也使用独立的 Experts，就会带来更大的参数开销。（后面会提到共享 Experts 反而带来了收益）</p>
+<p>MiMiMo 因此选择让 Experts 共享，在保留计算阶段灵活性的同时控制参数增长。</p>
+<h2>三、只增加 0.74% 参数，是怎么做到的？</h2>
+<p>论文中约 700B 参数的模型，在引入第二遍计算后，新增参数只有约 0.74%。</p>
+<p>原因就在于上一节提到的参数安排：MiMiMo 没有为第二遍复制一整套专家网络，而是让两遍共享 Experts，只为其他模块保留独立参数。</p>
+<p>可以对比三种设计：</p>
+<table>
+<thead>
+<tr>
+<th>设计方案</th>
+<th>第二遍的 Experts</th>
+<th>参数增加</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Depth Upcycling</td>
+<td>使用独立的一套</td>
+<td>约 38%</td>
+</tr>
+<tr>
+<td>完全共享</td>
+<td>与第一遍共享</td>
+<td>参数增幅更小，但所有相关模块都受到共享约束</td>
+</tr>
+<tr>
+<td>MiMiMo</td>
+<td>与第一遍共享，其他模块独立</td>
+<td>约 0.74%</td>
+</tr>
+</tbody>
+</table>
+<p>这里需要区分参数量和计算量。</p>
+<p><strong>参数增加 0.74%，不代表计算量也只增加 0.74%。</strong></p>
+<p>被循环的 22 层仍然需要执行两遍，因此计算开销会增加。MiMiMo 优化的是参数效率，而不是消除额外计算。</p>
+<h2>四、实验结果：训练表现稍弱，验证表现反而更好</h2>
+<p>架构设计最终还是要看实验。</p>
+<p>MiMiMo 论文中有一组使用重复数据进行微调的实验，普通模型和 MiMiMo 的表现如下：</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>普通模型</th>
+<th>MiMiMo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>训练 Loss</td>
+<td>0.333</td>
+<td>0.347</td>
+</tr>
+<tr>
+<td>验证 Loss</td>
+<td>0.643</td>
+<td>0.571</td>
+</tr>
+</tbody>
+</table>
+<p>Loss 越低越好。</p>
+<p>训练 Loss 衡量模型在训练数据上的预测损失，验证 Loss 则衡量模型在未参与训练的验证数据集上的预测损失。</p>
+<p>结果很有意思：</p>
+<ul>
+<li>训练 Loss：MiMiMo 略高，说明它在训练数据上的拟合程度稍弱。</li>
+<li>验证 Loss：MiMiMo 更低，说明它在未见过的验证轨迹上表现更好。</li>
+</ul>
+<p>MiMiMo 的验证 Loss 比普通模型低了约 11.2%。</p>
+<p>这说明，在这组实验中，MiMiMo 取得了更好的泛化表现。</p>
+<p>论文还观察到，随着训练数据重复使用程度增加，MiMiMo 相对普通模型的验证表现优势也逐渐扩大。</p>
+<p>为什么会出现这种现象？一个重要线索，可能就在两遍计算共享的 Experts 上。</p>
+<h2>五、共享 Experts 带来的额外收益：结构性自正则化</h2>
+<p>回到 MiMiMo 的设计：第一遍和第二遍面对不同的中间状态，但使用的是同一套 Experts 参数。</p>
+<p>这意味着，专家网络不能像两套完全独立的参数那样，分别针对两个计算阶段自由调整。</p>
+<p>它必须找到一种能够同时适应两遍计算的处理方式。</p>
+<p>这种参数共享限制了模型的部分自由度，可能减少模型针对特定训练样本或特定计算阶段过度调整参数的空间，从而降低过拟合风险。</p>
+<p>这就是论文强调的一个特点：<strong>结构性自正则化（Structural Self-Regularization）。</strong></p>
+<p>传统正则化通常通过 Weight Decay、Dropout 等方法限制模型（分别是对参数施加惩罚，或在训练中随机丢弃部分信息）。</p>
+<p>MiMiMo 的方式不同：它没有额外增加一个专门的正则化惩罚项，而是通过参数共享，在模型结构层面引入约束。</p>
+<p>论文还通过与 Depth Upcycling 的对比研究了这一点。两种方案都增加了第二遍计算，但 Depth Upcycling 为第二遍使用独立的专家参数（MiMiMo 共享 Experts）。</p>
+<p>在更重度的训练实验中，Depth Upcycling 出现了过拟合，而 MiMiMo 的泛化表现更好。这为参数共享可能产生正则化效果提供了实验支持。</p>
+<p>它说明在 MiMiMo 的具体架构和实验条件下，选择性共享可能同时带来参数效率和泛化收益。</p>
+<h2>六、MiMiMo 的价值与启发</h2>
+<p>MiMiMo 的设计体现了一个值得关注的思路：<strong>模型能力不只取决于参数有多少，也取决于参数如何被组织和使用。</strong></p>
+<p>它通过循环执行部分层增加计算深度，再通过选择性共享 Experts 控制参数增长。与此同时，这种共享还可能限制模型的部分自由度，改善重复数据训练场景下的泛化表现。</p>
+<p>过去几年，大模型行业一直在追求更大的模型。但 MiMiMo 展示了另一种可能：不只是增加参数，还可以重新设计参数的使用方式，让同一套参数在不同计算阶段发挥作用。</p>
+<p><strong>参数更多，意味着模型拥有更大的自由度；而合理的共享和约束，也可能让有限的参数发挥更大的作用。</strong></p>
+</article></main></div>
+  <script type="module" crossorigin src="/assets/index-At5-m4RX.js"></script>
+</body>
+</html>

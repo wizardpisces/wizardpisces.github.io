@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.57.0/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/highlight.js/9.1.0/styles/github.min.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-DGCeE08o.css">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <title>微软 Freehand 研究：模型越强，Agent Harness 反而应该越简单？ | LZ AI NOTE</title>
+  <meta name="description" content="微软 Freehand 研究：模型越强，Agent Harness 反而应该越简单？ 过去两年，做 Agent 时经常能看到这样的做法。模型哪方面能力不足，开发者就在外围加一层工程逻辑来补。 模型不会规划，就加个 Planner。上下文太长，就加上自动压缩。这样一路加下来，Agent Harness 越来越复杂，模型每一步该怎么做，开发者也规定得越来越细。…">
+  <meta name="author" content="LZ">
+  <meta name="DC.title" content="微软 Freehand 研究：模型越强，Agent Harness 反而应该越简单？">
+  <meta name="DC.creator" content="LZ">
+  <meta name="DC.date" content="2026-12-29">
+  <meta name="DC.identifier" content="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E5%BE%AE%E8%BD%AF%20Freehand%20%E7%A0%94%E7%A9%B6%EF%BC%9A%E6%A8%A1%E5%9E%8B%E8%B6%8A%E5%BC%BA%EF%BC%8CAgent%20Harness%20%E5%8F%8D%E8%80%8C%E5%BA%94%E8%AF%A5%E8%B6%8A%E7%AE%80%E5%8D%95%EF%BC%9F">
+  <meta name="DC.publisher" content="LZ AI NOTE">
+  <meta name="DC.language" content="zh-CN">
+  <link rel="canonical" href="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E5%BE%AE%E8%BD%AF%20Freehand%20%E7%A0%94%E7%A9%B6%EF%BC%9A%E6%A8%A1%E5%9E%8B%E8%B6%8A%E5%BC%BA%EF%BC%8CAgent%20Harness%20%E5%8F%8D%E8%80%8C%E5%BA%94%E8%AF%A5%E8%B6%8A%E7%AE%80%E5%8D%95%EF%BC%9F">
+  <link rel="alternate" type="application/ld+json" href="https://wizardpisces.github.io/ai-index.json" title="LZ AI NOTE 文章索引">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="LZ AI NOTE">
+  <meta property="og:title" content="微软 Freehand 研究：模型越强，Agent Harness 反而应该越简单？ | LZ AI NOTE">
+  <meta property="og:description" content="微软 Freehand 研究：模型越强，Agent Harness 反而应该越简单？ 过去两年，做 Agent 时经常能看到这样的做法。模型哪方面能力不足，开发者就在外围加一层工程逻辑来补。 模型不会规划，就加个 Planner。上下文太长，就加上自动压缩。这样一路加下来，Agent Harness 越来越复杂，模型每一步该怎么做，开发者也规定得越来越细。…">
+  <meta property="og:url" content="https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E5%BE%AE%E8%BD%AF%20Freehand%20%E7%A0%94%E7%A9%B6%EF%BC%9A%E6%A8%A1%E5%9E%8B%E8%B6%8A%E5%BC%BA%EF%BC%8CAgent%20Harness%20%E5%8F%8D%E8%80%8C%E5%BA%94%E8%AF%A5%E8%B6%8A%E7%AE%80%E5%8D%95%EF%BC%9F">
+  <meta property="og:image" content="https://wizardpisces.github.io/covers/freehand-agent-harness.png">
+  <meta name="twitter:image" content="https://wizardpisces.github.io/covers/freehand-agent-harness.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"微软 Freehand 研究：模型越强，Agent Harness 反而应该越简单？","description":"微软 Freehand 研究：模型越强，Agent Harness 反而应该越简单？ 过去两年，做 Agent 时经常能看到这样的做法。模型哪方面能力不足，开发者就在外围加一层工程逻辑来补。 模型不会规划，就加个 Planner。上下文太长，就加上自动压缩。这样一路加下来，Agent Harness 越来越复杂，模型每一步该怎么做，开发者也规定得越来越细。…","url":"https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E5%BE%AE%E8%BD%AF%20Freehand%20%E7%A0%94%E7%A9%B6%EF%BC%9A%E6%A8%A1%E5%9E%8B%E8%B6%8A%E5%BC%BA%EF%BC%8CAgent%20Harness%20%E5%8F%8D%E8%80%8C%E5%BA%94%E8%AF%A5%E8%B6%8A%E7%AE%80%E5%8D%95%EF%BC%9F","mainEntityOfPage":"https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E5%BE%AE%E8%BD%AF%20Freehand%20%E7%A0%94%E7%A9%B6%EF%BC%9A%E6%A8%A1%E5%9E%8B%E8%B6%8A%E5%BC%BA%EF%BC%8CAgent%20Harness%20%E5%8F%8D%E8%80%8C%E5%BA%94%E8%AF%A5%E8%B6%8A%E7%AE%80%E5%8D%95%EF%BC%9F","dateModified":"2026-12-29","image":"https://wizardpisces.github.io/covers/freehand-agent-harness.png","inLanguage":"zh-CN","isAccessibleForFree":true,"author":{"@type":"Person","name":"LZ","url":"https://wizardpisces.github.io/blog/Introduction"},"publisher":{"@type":"Organization","name":"LZ AI NOTE","url":"https://wizardpisces.github.io"},"copyrightHolder":{"@type":"Organization","name":"LZ AI NOTE"},"creditText":"引用：微软 Freehand 研究：模型越强，Agent Harness 反而应该越简单？，LZ AI NOTE，https://wizardpisces.github.io/blog/%E5%85%AC%E4%BC%97%E5%8F%B7%E5%B7%B2%E5%8F%91%E5%B8%83/%E5%BE%AE%E8%BD%AF%20Freehand%20%E7%A0%94%E7%A9%B6%EF%BC%9A%E6%A8%A1%E5%9E%8B%E8%B6%8A%E5%BC%BA%EF%BC%8CAgent%20Harness%20%E5%8F%8D%E8%80%8C%E5%BA%94%E8%AF%A5%E8%B6%8A%E7%AE%80%E5%8D%95%EF%BC%9F","about":["公众号已发布"]}</script>
+</head>
+<body>
+  <div id="app"><main><article><p>LZ AI NOTE · AI 公众号与知识站</p><h1>微软 Freehand 研究：模型越强，Agent Harness 反而应该越简单？</h1><h1>微软 Freehand 研究：模型越强，Agent Harness 反而应该越简单？</h1>
+<p>过去两年，做 Agent 时经常能看到这样的做法。模型哪方面能力不足，开发者就在外围加一层工程逻辑来补。</p>
+<p>模型不会规划，就加个 Planner。上下文太长，就加上自动压缩。这样一路加下来，Agent Harness 越来越复杂，模型每一步该怎么做，开发者也规定得越来越细。</p>
+<p>微软研究院的 Freehand 研究问了一个问题。等模型足够强了，我们精心设计的 Harness，会不会反而限制它？</p>
+<p>从实验结果看，对于前沿模型，少一些人为干预，让模型自己决定怎么做，效果可能更好。</p>
+<h2>一、Freehand 研究怎么做的</h2>
+<p>Freehand 只保留了三个核心组件。</p>
+<ul>
+<li><strong>Shell</strong>：提供 Bash 环境，让模型自己执行命令、编写脚本、组合工具。</li>
+<li><strong>Memory</strong>：将对话历史保存在文件中，由模型自行管理工作记忆。</li>
+<li><strong>Meter</strong>：展示 Token、成本和时间消耗。</li>
+</ul>
+<p>除此之外，尽量不替模型规划任务，不规定工具调用顺序，也不强制执行固定工作流。</p>
+<p>研究团队在多个任务和模型上进行了对照实验。论文报告，在 11 个前沿模型与任务组合中，Freehand 都取得了最高成绩和最低成本。相较原生 Harness，平均准确率提升约 5.1 个百分点，成本降低约 45%。</p>
+<p>研究团队把系统 Prompt 和专用工具加回去后，模型在部分任务上的表现反而下降了。能力较弱的模型依然能从复杂的 Harness 中获益。</p>
+<h2>二、三个实验案例：Harness 是怎么拖累模型的？</h2>
+<h3>1. GUI 订票：复杂工具调用，不如自己写脚本</h3>
+<p>在一个 GUI 订票任务中，传统 Agent 通过一系列专用工具操作界面。每次点击、查看页面，都需要单独调用工具，再根据返回结果决定下一步。</p>
+<p>整个过程调用了 430 次，花费约 57.45 美元，最终仍然失败。</p>
+<p>用 Freehand 时，模型直接写了个脚本，把原本要逐步调用 GUI 工具完成的操作放在一起执行。</p>
+<p>这次订票成功了，花了约 9.95 美元。</p>
+<p>为什么差距这么大？</p>
+<p>传统 Harness 把操作拆得很细。每执行一步，模型都得等工具返回，才能决定下一步。光是点击、查看页面，就用掉了大量调用次数。</p>
+<p>有了脚本，模型可以自己判断，合并步骤，以及自主停下来看结果的最佳时机</p>
+<p>典型的场景：<strong>能写脚本解决的问题，提供通用执行环境，可能比不断增加专用工具（我们预设的“最佳工具”）更有效。</strong></p>
+<h3>2. 财务 PDF 分析：不要把整份文档都塞进上下文</h3>
+<p>另一个实验涉及一份 78 页的财务 PDF，需要从中提取信息并完成分析。</p>
+<p>传统 Agent 把整份 PDF 的内容加载到上下文里，交给模型阅读和分析。</p>
+<p>问题是，模型真正需要的可能只是其中几段数据，但整份文档都进入了上下文。大量无关内容占用了 Token，也增加了处理成本。</p>
+<p>Freehand 则让模型自己决定如何处理文件：先将 PDF 转成文本，再使用 grep 搜索关键词，只提取与问题相关的内容，最后进行计算和分析。</p>
+<p>结果是，输入 Token 从 909 万降至 116 万，成本从 13.09 美元降至 2.66 美元。</p>
+<p>grep 很常见。这个例子里，模型能自己决定怎么读文件，先搜一遍，再细读命中的段落，省去了通读整份文档的开销。</p>
+<p><strong>做 Context Management 时，除了考虑系统怎么自动压缩上下文，也得让模型自己选读内容的策略。</strong></p>
+<h3>3. 长时间优化任务：固定超时机制反而制造了大量调用</h3>
+<p>第三个案例是一个需要持续运行的优化任务。</p>
+<p>传统 Harness 设置了固定的 30 秒超时机制。任务运行一段时间后，Agent 就会被唤醒检查状态；如果还没完成，就再次等待、再次检查。</p>
+<p>定时检查进度看起来很稳妥。可任务有长有短，碰上耗时的计算，Agent 反复查到的都是“还没算完”。每查一次，又多了一次工具调用和上下文交互。</p>
+<p>实验中，传统方式产生了 334 次轮询，总调用次数达到 403 次，成本约 71.45 美元。</p>
+<p>Freehand 则让模型根据任务情况自行决定等待时间，不再机械地每隔 30 秒检查一次。最终调用次数降至 42 次，成本降至 2.47 美元。</p>
+<p><strong>像这样的长任务，隔多久查一次进度，让 Agent 自己决定效果可能更好。（不过损失了部分确定性）</strong></p>
+<p>在这三个例子里，Harness 都是提前预设“先进经验”，遭遇没考虑到的场景后失灵，最终拖累任务</p>
+<h2>三、对 Agent 架构的启发</h2>
+<p>回到我们自己做 Agent，以下策略我觉得值得思考</p>
+<p><strong>第一，先看看现有的通用工具能不能组合起来用。</strong></p>
+<p>处理文件、检索文本、分析数据，模型用 Shell 或 Python 就能把现有工具串起来。而不需要为每种任务单独做一个工具。</p>
+<p>但支付、订单、审批等涉及业务权限的操作，还是需要使用参数明确、权限受控的专用 API。</p>
+<p><strong>第二，让模型自己决定什么值得记住。</strong></p>
+<p>过去，我们通常在上下文快满时，触发系统自动压缩。但哪些信息对后续任务有用，正在执行任务的模型可能更清楚。</p>
+<p><strong>第三，让模型自己决定任务怎么拆、怎么做。</strong></p>
+<p>过去，我们习惯提前设计好 Planner、Executor、Reviewer 的协作流程。但修改一个错别字，和重构整个支付系统，显然不应该生搬硬套在同一套流程上。</p>
+<p>而文件修改、操作审批、Token Cap 限制，这些跟安全跟合规的重要动作依旧需要做约束。</p>
+<h3>模型变强了，应用会跟着变强吗？</h3>
+<p>Freehand 团队换了能力较弱的模型，做了同样的测试。这次，加上复杂一些的 Harness，模型的表现确实更好了。说明 Harness 确实有过好效果，只是如今被更强的模型吞噬了</p>
+<p>所以我觉得，给今天的模型加规则补短板时，就得想想以后换模型的事。Agent 设计的好坏有个简单的判断：能否释放升级后的模型能力</p>
+<p>参考资料：Microsoft Research 等，《Freehand: The Bitter Lesson Comes to Agent Harnesses》。</p>
+</article></main></div>
+  <script type="module" crossorigin src="/assets/index-At5-m4RX.js"></script>
+</body>
+</html>
